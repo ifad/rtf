@@ -1,0 +1,126 @@
+# frozen_string_literal: true
+
+RSpec.describe RTF::Converters::HTML do
+  # The RTF of the document body, without the header tables.
+  def body(html)
+    described_class.new(html).to_rtf_document.map(&:to_rtf).join("\n")
+  end
+
+  describe '#to_rtf' do
+    it 'renders a complete RTF document' do
+      rtf = described_class.new('<p>Hello</p>').to_rtf
+
+      expect(rtf).to start_with('{\rtf1\ansi\deff0')
+      expect(rtf).to include('{\\f0\\froman Times New Roman;}')
+      expect(rtf).to end_with("{\\pard\nHello\n\\par}\n}")
+    end
+
+    it 'uses a monospace default font when asked to' do
+      rtf = described_class.new('<p>Hello</p>').to_rtf(font: :monospace)
+
+      expect(rtf).to include('{\\f0\\fmodern Courier New;}')
+    end
+
+    it 'raises an error for an unknown font' do
+      expect { described_class.new('<p>Hello</p>').to_rtf(font: :fantasy) }.to raise_error(ArgumentError)
+    end
+  end
+
+  describe 'block elements' do
+    it 'renders paragraphs, divs and blockquotes as paragraphs' do
+      expect(body('<p>p</p><div>d</div><blockquote>q</blockquote>'))
+        .to eq("{\\pard\np\n\\par}\n{\\pard\nd\n\\par}\n{\\pard\nq\n\\par}")
+    end
+
+    it 'renders h1 to h4 as bold text of decreasing size followed by a line break' do
+      expect(body('<h1>One</h1>')).to eq("{\\b\\fs44\nOne\n}\n{\\line}")
+      expect(body('<h2>Two</h2>')).to eq("{\\b\\fs36\nTwo\n}\n{\\line}")
+      expect(body('<h3>Three</h3>')).to eq("{\\b\\fs28\nThree\n}\n{\\line}")
+      expect(body('<h4>Four</h4>')).to eq("{\\b\\fs22\nFour\n}\n{\\line}")
+    end
+
+    it 'renders line breaks' do
+      expect(body('<p>one<br>two</p>')).to eq("{\\pard\none\n{\\line}\ntwo\n\\par}")
+    end
+
+    it 'skips unsupported elements together with their content' do
+      expect(body('<script>alert(1)</script><p>text</p>')).to eq("{\\pard\ntext\n\\par}")
+    end
+  end
+
+  describe 'inline elements' do
+    it 'renders b and strong as bold' do
+      expect(body('<b>b</b><strong>s</strong>')).to eq("{\\b\nb\n}\n{\\b\ns\n}")
+    end
+
+    it 'renders i, em and cite as italic' do
+      expect(body('<i>i</i><em>e</em><cite>c</cite>')).to eq("{\\i\ni\n}\n{\\i\ne\n}\n{\\i\nc\n}")
+    end
+
+    it 'renders u as underlined' do
+      expect(body('<u>u</u>')).to eq("{\\ul\nu\n}")
+    end
+
+    it 'renders the content of spans' do
+      expect(body('<p><span>s</span></p>')).to eq("{\\pard\ns\n\\par}")
+    end
+
+    it 'renders code in a monospace font' do
+      document = described_class.new('<code>x = 1</code>').to_rtf_document
+
+      expect(document.map(&:to_rtf)).to eq(["{\\f1\nx = 1\n}"])
+      expect(document.fonts[1]).to eq(RTF::Font.new(RTF::Font::MODERN, 'Courier New'))
+    end
+
+    it 'renders links as hyperlink fields' do
+      expect(body('<a href="https://example.com/?a=1">link</a>'))
+        .to eq('{\field{\*\fldinst HYPERLINK "https://example.com/?a=1"}{\fldrslt link}}')
+    end
+  end
+
+  describe 'lists' do
+    it 'renders unordered lists with bullets' do
+      rtf = body('<ul><li>one</li><li>two</li></ul>')
+
+      expect(rtf).to include("\\ls1\\ilvl0\\cf0\n{\\listtext\t\\uc0\\u8226\t}one\\\n{\\listtext\t\\uc0\\u8226\t}two\\\n")
+    end
+
+    it 'renders ordered lists with numbers' do
+      rtf = body('<ol><li>one</li><li>two</li></ol>')
+
+      expect(rtf).to include("{\\listtext\t1.\t}one\\\n{\\listtext\t2.\t}two\\\n")
+    end
+
+    it 'declares every list in the list table' do
+      rtf = described_class.new('<ul><li>a</li></ul><ol><li>b</li></ol>').to_rtf
+
+      expect(rtf).to include('{\listoverride\listid1\listoverridecount0\ls1}{\listoverride\listid2\listoverridecount0\ls2}')
+    end
+  end
+
+  describe 'text' do
+    it 'encodes accented letters as Unicode escapes' do
+      expect(body('<p>República évaluation Côte</p>'))
+        .to eq("{\\pard\nRep\\u250\\'3fblica \\u233\\'3fvaluation C\\u244\\'3fte\n\\par}")
+    end
+
+    it 'keeps typographic punctuation' do
+      expect(body('<p>’ “ ” – —</p>'))
+        .to eq("{\\pard\n\\u8217\\'3f \\u8220\\'3f \\u8221\\'3f \\u8211\\'3f \\u8212\\'3f\n\\par}")
+    end
+
+    it 'keeps non-breaking spaces' do
+      expect(body('<p>10&nbsp;000</p>')).to eq("{\\pard\n10\\u160\\'3f000\n\\par}")
+    end
+
+    it 'joins lines and collapses newlines into a space' do
+      expect(body("<p>one\ntwo\n\nthree</p>")).to eq("{\\pard\none two three\n\\par}")
+    end
+  end
+
+  describe 'Helpers.style' do
+    it 'returns a plain style for elements other than headings' do
+      expect(described_class::Helpers.style(:p).prefix(nil, nil)).to be_nil
+    end
+  end
+end
