@@ -22,7 +22,8 @@ RSpec.describe RTF::Converters::HTML do
     end
 
     it 'raises an error for an unknown font' do
-      expect { described_class.new('<p>Hello</p>').to_rtf(font: :fantasy) }.to raise_error(ArgumentError)
+      expect { described_class.new('<p>Hello</p>').to_rtf(font: :fantasy) }
+        .to raise_error(ArgumentError, 'Unknown font: :fantasy')
     end
   end
 
