@@ -10,6 +10,18 @@ RSpec.describe RTF::Converters::HTML do
     it 'raises a TypeError for HTML that is not a String' do
       expect { described_class.new(nil) }.to raise_error(TypeError, 'HTML must be a String, not NilClass')
     end
+
+    it 'raises an RTFError for HTML that libxml2 cannot parse to the end' do
+      html = "<p>before</p>#{'<div>' * 256}deep#{'</div>' * 256}<p>after</p>"
+
+      expect { described_class.new(html) }
+        .to raise_error(RTF::RTFError, /\AUnable to parse the HTML: .*Excessive depth in document/)
+    end
+
+    it 'converts malformed HTML that libxml2 can repair' do
+      expect(body('<p>a <b>bold</p></div><p class="x" class=y>&nope; b'))
+        .to eq("{\\pard\na \n{\\b\nbold\n}\n\\par}\n{\\pard\n&nope; b\n\\par}")
+    end
   end
 
   describe '#to_rtf' do

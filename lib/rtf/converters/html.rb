@@ -11,6 +11,11 @@ module RTF
         # Bytes that are not valid in the encoding of the string become
         # U+FFFD, as with Tidy, instead of failing halfway through.
         @html = Nokogiri::HTML::Document.parse(html.scrub)
+
+        # After an error such as elements nested more than 255 levels deep,
+        # libxml2 leaves the rest of the HTML out of the document.
+        error = @html.errors.find(&:fatal?)
+        RTFError.fire("Unable to parse the HTML: #{error}") if error
       end
 
       def to_rtf(options = {})
