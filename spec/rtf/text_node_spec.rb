@@ -1,17 +1,14 @@
 # frozen_string_literal: true
 
-# RTF::Information class unit test class.
 RSpec.describe RTF::TextNode do
-  before do
-    @node = RTF::Node.new(nil)
-  end
+  let(:node) { RTF::Node.new(nil) }
 
-  it 'test01' do
+  it 'appends, inserts and renders text' do
     nodes = []
-    nodes.push(RTF::TextNode.new(@node))
-    nodes.push(RTF::TextNode.new(@node, 'Node 2'))
-    nodes.push(RTF::TextNode.new(@node))
-    nodes.push(RTF::TextNode.new(@node, ''))
+    nodes.push(described_class.new(node))
+    nodes.push(described_class.new(node, 'Node 2'))
+    nodes.push(described_class.new(node))
+    nodes.push(described_class.new(node, ''))
 
     expect(nodes[0].text).to be_nil
     expect(nodes[1].text).to eq('Node 2')
@@ -40,16 +37,16 @@ RSpec.describe RTF::TextNode do
     expect(nodes[3].to_rtf).to eq('\{\\\}')
   end
 
-  it 'test02' do
+  it 'requires a parent' do
     expect do
-      RTF::TextNode.new(nil)
+      described_class.new(nil)
     end.to raise_error(RTF::RTFError)
   end
 
-  it 'test_utf8' do
+  it 'encodes non-ASCII characters as Unicode escapes' do
     nodes = []
-    nodes.push(RTF::TextNode.new(@node))
-    nodes.push(RTF::TextNode.new(@node))
+    nodes.push(described_class.new(node))
+    nodes.push(described_class.new(node))
 
     nodes[0].text = 'ASCCI'
     expect(nodes[0].to_rtf).to eq('ASCCI')

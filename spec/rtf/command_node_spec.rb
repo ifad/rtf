@@ -1,12 +1,11 @@
 # frozen_string_literal: true
 
-# RTF::Information class unit test class.
 RSpec.describe RTF::CommandNode do
-  it 'test_basics' do
+  it 'stores its prefix, suffix, split and wrap settings' do
     nodes = []
-    nodes.push(RTF::CommandNode.new(nil, 'prefix'))
-    nodes.push(RTF::CommandNode.new(nil, '', 'lalala'))
-    nodes.push(RTF::CommandNode.new(nodes[0], '', nil, false))
+    nodes.push(described_class.new(nil, 'prefix'))
+    nodes.push(described_class.new(nil, '', 'lalala'))
+    nodes.push(described_class.new(nodes[0], '', nil, false))
 
     expect(nodes[0].prefix).to eq('prefix')
     expect(nodes[1].prefix).to eq('')
@@ -22,20 +21,20 @@ RSpec.describe RTF::CommandNode do
   end
 
   # Test line breaks.
-  it 'test_line_break' do
-    root = RTF::CommandNode.new(nil, nil)
+  it 'appends a line break' do
+    root = described_class.new(nil, nil)
 
     expect(root.line_break).to be_nil
     expect(root.size).to eq(1)
-    expect(root[0].class).to eq(RTF::CommandNode)
+    expect(root[0].class).to eq(described_class)
     expect(root[0].prefix).to eq('\line')
     expect(root[0].suffix).to be_nil
     expect(root[0].split).to be(false)
   end
 
   # Test paragraphs.
-  it 'test_paragraph' do
-    root = RTF::CommandNode.new(nil, nil)
+  it 'appends paragraphs' do
+    root = described_class.new(nil, nil)
     style = RTF::ParagraphStyle.new
 
     expect(root.paragraph(style)).not_to be_nil
@@ -99,14 +98,14 @@ RSpec.describe RTF::CommandNode do
   end
 
   # Test applications of styles.
-  it 'test_style' do
+  it 'applies character styles and the formatting shortcuts' do
     root = RTF::Document.new(RTF::Font.new(RTF::Font::ROMAN, 'Arial'))
     style = RTF::CharacterStyle.new
     style.bold = true
 
     expect(root.apply(style)).not_to be_nil
     expect(root.size).to eq(1)
-    expect(root[0].class).to eq(RTF::CommandNode)
+    expect(root[0].class).to eq(described_class)
     expect(root[0].prefix).to eq('\b')
     expect(root[0].suffix).to be_nil
     expect(root[0].split).to be(true)
@@ -169,8 +168,8 @@ RSpec.describe RTF::CommandNode do
   end
 
   # Test text node addition.
-  it 'test_text' do
-    root = RTF::CommandNode.new(nil, nil)
+  it 'appends text to the last text node' do
+    root = described_class.new(nil, nil)
 
     root << 'A block of text.'
     expect(root.size).to eq(1)
@@ -192,8 +191,8 @@ RSpec.describe RTF::CommandNode do
   end
 
   # Test table addition.
-  it 'test_table' do
-    root = RTF::CommandNode.new(nil, nil)
+  it 'appends a table' do
+    root = described_class.new(nil, nil)
 
     table = root.table(3, 3, 100, 150, 200)
     expect(root.size).to eq(1)
@@ -208,7 +207,7 @@ RSpec.describe RTF::CommandNode do
   end
 
   # List object model test
-  it 'test_list' do
+  it 'builds nested lists' do
     root = RTF::Document.new(RTF::Font.new(RTF::Font::ROMAN, 'Arial'))
     root.list do |l1|
       expect(l1.class).to eq(RTF::ListLevelNode)
@@ -235,7 +234,7 @@ RSpec.describe RTF::CommandNode do
 
   # This test checks the previous_node and next_node methods that could not be
   # fully and properly checked in the NodeTest.rb file.
-  it 'test_peers' do
+  it 'links sibling nodes' do
     root = RTF::Document.new(RTF::Font.new(RTF::Font::ROMAN, 'Arial'))
     nodes = []
     nodes.push(root.paragraph)

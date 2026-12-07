@@ -1,9 +1,8 @@
 # frozen_string_literal: true
 
-# RTF::Information class unit test class.
 RSpec.describe RTF::DocumentStyle do
-  it 'test_basics' do
-    style = RTF::DocumentStyle.new
+  it 'uses A4 portrait with the default margins' do
+    style = described_class.new
 
     expect(style.is_character_style?).to be(false)
     expect(style.is_document_style?).to be(true)
@@ -23,8 +22,8 @@ RSpec.describe RTF::DocumentStyle do
     expect(style.top_margin).to eq(RTF::DocumentStyle::DEFAULT_TOP_MARGIN)
   end
 
-  it 'test_mutators' do
-    style = RTF::DocumentStyle.new
+  it 'changes its settings through the accessors' do
+    style = described_class.new
 
     style.bottom_margin = 200
     expect(style.bottom_margin).to eq(200)
@@ -48,8 +47,8 @@ RSpec.describe RTF::DocumentStyle do
     expect(style.top_margin).to eq(819)
   end
 
-  it 'test_prefix' do
-    style = RTF::DocumentStyle.new
+  it 'renders the page size and margins' do
+    style = described_class.new
 
     style.left_margin = style.right_margin = 200
     style.top_margin  = style.bottom_margin = 100
@@ -62,8 +61,8 @@ RSpec.describe RTF::DocumentStyle do
                                          '\sectd\lndscpsxn')
   end
 
-  it 'test_body_method' do
-    style = RTF::DocumentStyle.new
+  it 'computes the body size from paper and margins' do
+    style = described_class.new
 
     lr_margin = style.left_margin + style.right_margin
     tb_margin = style.top_margin + style.bottom_margin
