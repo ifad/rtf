@@ -646,6 +646,9 @@ module RTF
 
   class LinkNode < CommandNode
     def initialize(parent, url)
+      # A quote would end the URL and a backslash or brace would be read as
+      # RTF. RFC 3986 does not allow these characters unencoded anyway.
+      url = url.to_s.gsub(/["\\{}]/) { |char| format('%%%02X', char.ord) }
       prefix = "\\field{\\*\\fldinst HYPERLINK \"#{url}\"}{\\fldrslt "
       suffix = '}'
 
