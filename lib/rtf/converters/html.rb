@@ -78,7 +78,7 @@ module RTF
         # Elements rendered as their own line, so whitespace next to them is
         # not shown, and the body, where the text starts and ends. Every other
         # element is rendered inside the surrounding text.
-        BLOCKS = %w[blockquote body br div h1 h2 h3 h4 li ol p ul].freeze
+        BLOCKS = %w[blockquote body br center dir div h1 h2 h3 h4 li menu ol p ul].freeze
 
         def initialize(node)
           @node = node
@@ -91,10 +91,10 @@ module RTF
           when 'b', 'strong'            then rtf.bold(&recurse)
           when 'i', 'em', 'cite'        then rtf.italic(&recurse)
           when 'u'                      then rtf.underline(&recurse)
-          when 'blockquote', 'p', 'div' then paragraph(rtf)
+          when 'blockquote', 'p', 'div', 'center' then paragraph(rtf)
           when 'sup'                    then rtf.superscript(&recurse)
           when 'sub'                    then rtf.subscript(&recurse)
-          when 'ul'                     then list(rtf, :bullets)
+          when 'ul', 'dir', 'menu'      then list(rtf, :bullets)
           when 'ol'                     then list(rtf, :decimal)
           when 'li'                     then item(rtf)
           when 'a'                      then rtf.link @node[:href], &recurse

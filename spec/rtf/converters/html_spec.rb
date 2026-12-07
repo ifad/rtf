@@ -76,6 +76,12 @@ RSpec.describe RTF::Converters::HTML do
       expect(body(html)).to eq("\n{\\pard\nHello\n{\\line}\nworld\n\\par}\n")
     end
 
+    it 'renders center as a paragraph, and dir and menu as bulleted lists, as Tidy did' do
+      expect(body('<center>c</center>')).to eq(body('<div>c</div>'))
+      expect(body('<dir><li>a</li><li>b</li></dir><menu><li>c</li></menu>'))
+        .to eq(body('<ul><li>a</li><li>b</li></ul><ul><li>c</li></ul>'))
+    end
+
     it 'renders the text of the elements it does not support' do
       expect(body('<p>a <font color="red">red</font> <small>small </small>b</p>'))
         .to eq("{\\pard\na red small b\n\\par}")
