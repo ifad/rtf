@@ -653,9 +653,10 @@ module RTF
   class LinkNode < CommandNode
     def initialize(parent, url)
       # A quote would end the URL and a backslash or brace would be read as
-      # RTF, and bytes above 127 belong to the \ansi code page, not UTF-8.
-      # RFC 3986 does not allow any of these characters unencoded anyway.
-      url = url.to_s.gsub(/["\\{}]|[^\x00-\x7F]/) do |char|
+      # RTF, bytes above 127 belong to the \ansi code page, not UTF-8, and
+      # readers cut the URL at a tab. RFC 3986 does not allow any of these
+      # characters unencoded anyway.
+      url = url.to_s.gsub(/["\\{}]|[^\x21-\x7E ]/) do |char|
         char.bytes.map { |byte| format('%%%02X', byte) }.join
       end
       prefix = "\\field{\\*\\fldinst HYPERLINK \"#{url}\"}{\\fldrslt "
