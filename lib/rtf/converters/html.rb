@@ -29,6 +29,7 @@ module RTF
           RTF::Font.new(*case key
                          when :default   then [RTF::Font::ROMAN,  'Times New Roman']
                          when :monospace then [RTF::Font::MODERN, 'Courier New']
+                         else raise ArgumentError, "Unknown font: #{key.inspect}"
                          end)
         end
 
