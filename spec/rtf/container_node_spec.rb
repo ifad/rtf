@@ -1,11 +1,10 @@
 # frozen_string_literal: true
 
-# RTF::Information class unit test class.
 RSpec.describe RTF::ContainerNode do
-  it 'test01' do
+  it 'starts without children' do
     nodes = []
-    nodes.push(RTF::ContainerNode.new(nil))
-    nodes.push(RTF::ContainerNode.new(nodes[0]))
+    nodes.push(described_class.new(nil))
+    nodes.push(described_class.new(nodes[0]))
 
     expect(nodes[0].size).to eq(0)
     expect(nodes[1].size).to eq(0)
@@ -25,10 +24,10 @@ RSpec.describe RTF::ContainerNode do
     expect(count).to eq(0)
   end
 
-  it 'test02' do
-    node = RTF::ContainerNode.new(nil)
-    child1 = RTF::ContainerNode.new(nil)
-    child2 = RTF::ContainerNode.new(nil)
+  it 'stores children and becomes their parent' do
+    node = described_class.new(nil)
+    child1 = described_class.new(nil)
+    child2 = described_class.new(nil)
 
     node.store(child1)
     expect(node.size).to eq(1)
@@ -54,9 +53,9 @@ RSpec.describe RTF::ContainerNode do
     expect(node.last).to eq(child2)
   end
 
-  it 'test03' do
+  it 'cannot be rendered on its own' do
     expect do
-      RTF::ContainerNode.new(nil).to_rtf
+      described_class.new(nil).to_rtf
     end.to raise_error(RTF::RTFError)
   end
 end

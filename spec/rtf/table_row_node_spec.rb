@@ -1,15 +1,12 @@
 # frozen_string_literal: true
 
-# RTF::Information class unit test class.
 RSpec.describe RTF::TableRowNode do
-  before do
-    @table = RTF::TableNode.new(nil, 3, 3, 100, 100, 100)
-  end
+  let(:table) { RTF::TableNode.new(nil, 3, 3, 100, 100, 100) }
 
-  it 'test_basics' do
+  it 'is created with cells of the given widths' do
     rows = []
-    rows.push(RTF::TableRowNode.new(@table, 10))
-    rows.push(RTF::TableRowNode.new(@table, 3, 100, 200, 300))
+    rows.push(described_class.new(table, 10))
+    rows.push(described_class.new(table, 3, 100, 200, 300))
 
     expect(rows[0].size).to eq(10)
     expect(rows[1].size).to eq(3)
@@ -33,17 +30,17 @@ RSpec.describe RTF::TableRowNode do
     expect(rows[0][1].border_widths).to eq([10, 10, 10, 10])
   end
 
-  it 'test_exceptions' do
-    row = RTF::TableRowNode.new(@table, 1)
+  it 'cannot change its parent' do
+    row = described_class.new(table, 1)
     expect do
       row.parent = nil
     end.to raise_error(RTF::RTFError)
   end
 
-  it 'test_rtf_generation' do
+  it 'renders the row and its cells' do
     rows = []
-    rows.push(RTF::TableRowNode.new(@table, 3, 50, 50, 50))
-    rows.push(RTF::TableRowNode.new(@table, 1, 134))
+    rows.push(described_class.new(table, 3, 50, 50, 50))
+    rows.push(described_class.new(table, 1, 134))
     rows[1].border_width = 5
     expect(rows[0].to_rtf).to eq("\\trowd\\tgraph100\n\\cellx50\n\\cellx100\n" \
                                  "\\cellx150\n\\pard\\intbl\n\n\\cell\n" \

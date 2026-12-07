@@ -1,18 +1,17 @@
 # frozen_string_literal: true
 
-# RTF::Colour class unit test class.
 RSpec.describe RTF::Colour do
-  it 'test_01' do
+  it 'compares, describes and renders colours and rejects invalid components' do
     colours = []
-    colours.push(RTF::Colour.new(255, 255, 255))
-    colours.push(RTF::Colour.new(200, 0, 0))
-    colours.push(RTF::Colour.new(0, 150, 0))
-    colours.push(RTF::Colour.new(0, 0, 100))
-    colours.push(RTF::Colour.new(0, 0, 0))
+    colours.push(described_class.new(255, 255, 255))
+    colours.push(described_class.new(200, 0, 0))
+    colours.push(described_class.new(0, 150, 0))
+    colours.push(described_class.new(0, 0, 100))
+    colours.push(described_class.new(0, 0, 0))
 
-    expect(colours[0]).to eq(colours[0])
+    expect(colours[0]).to eq(described_class.new(255, 255, 255))
     expect(colours[1]).not_to eq(colours[2])
-    expect(colours[3]).to eq(RTF::Colour.new(0, 0, 100))
+    expect(colours[3]).to eq(described_class.new(0, 0, 100))
     expect(colours[4]).not_to eq(12_345)
 
     expect(colours[0].red).to eq(255)
@@ -48,27 +47,27 @@ RSpec.describe RTF::Colour do
     expect(colours[4].to_rtf).to eq('\red0\green0\blue0;')
 
     expect do
-      RTF::Colour.new(256, 0, 0)
+      described_class.new(256, 0, 0)
     end.to raise_error(RTF::RTFError)
 
     expect do
-      RTF::Colour.new(0, 1000, 0)
+      described_class.new(0, 1000, 0)
     end.to raise_error(RTF::RTFError)
 
     expect do
-      RTF::Colour.new(0, 0, -300)
+      described_class.new(0, 0, -300)
     end.to raise_error(RTF::RTFError)
 
     expect do
-      RTF::Colour.new('La la la', 0, 0)
+      described_class.new('La la la', 0, 0)
     end.to raise_error(RTF::RTFError)
 
     expect do
-      RTF::Colour.new(0, {}, 0)
+      described_class.new(0, {}, 0)
     end.to raise_error(RTF::RTFError)
 
     expect do
-      RTF::Colour.new(0, 0, [])
+      described_class.new(0, 0, [])
     end.to raise_error(RTF::RTFError)
   end
 end

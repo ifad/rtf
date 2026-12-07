@@ -1,9 +1,8 @@
 # frozen_string_literal: true
 
-# RTF::Information class unit test class.
 RSpec.describe RTF::CharacterStyle do
-  it 'test_basics' do
-    style = RTF::CharacterStyle.new
+  it 'has no formatting by default' do
+    style = described_class.new
 
     expect(style.is_character_style?).to be(true)
     expect(style.is_document_style?).to be(false)
@@ -28,8 +27,8 @@ RSpec.describe RTF::CharacterStyle do
     expect(style.underline).to be(false)
   end
 
-  it 'test_mutators' do
-    style = RTF::CharacterStyle.new
+  it 'changes its formatting through the accessors' do
+    style = described_class.new
 
     style.background = RTF::Colour.new(100, 100, 100)
     expect(style.background).to eq(RTF::Colour.new(100, 100, 100))
@@ -71,10 +70,10 @@ RSpec.describe RTF::CharacterStyle do
     expect(style.underline).to be_truthy
   end
 
-  it 'test_prefix' do
+  it 'renders the RTF control words of its formatting' do
     fonts = RTF::FontTable.new(RTF::Font.new(RTF::Font::ROMAN, 'Arial'))
     colours = RTF::ColourTable.new(RTF::Colour.new(100, 100, 100))
-    style   = RTF::CharacterStyle.new
+    style   = described_class.new
 
     style.background = colours[0]
     expect(style.prefix(fonts, colours)).to eq('\cb1')

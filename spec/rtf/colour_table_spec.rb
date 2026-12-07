@@ -1,21 +1,20 @@
 # frozen_string_literal: true
 
-# RTF::ColourTable class unit test class.
 RSpec.describe RTF::ColourTable do
-  before do
-    @colours = [RTF::Colour.new(0, 0, 0),
-                RTF::Colour.new(100, 100, 100),
-                RTF::Colour.new(150, 150, 150),
-                RTF::Colour.new(200, 200, 200),
-                RTF::Colour.new(250, 250, 250)]
+  let(:colours) do
+    [RTF::Colour.new(0, 0, 0),
+     RTF::Colour.new(100, 100, 100),
+     RTF::Colour.new(150, 150, 150),
+     RTF::Colour.new(200, 200, 200),
+     RTF::Colour.new(250, 250, 250)]
   end
 
-  it 'test_01' do
+  it 'stores unique colours and renders the colour table' do
     tables = []
-    tables.push(RTF::ColourTable.new)
-    tables.push(RTF::ColourTable.new(@colours[0], @colours[2]))
-    tables.push(RTF::ColourTable.new(*@colours))
-    tables.push(RTF::ColourTable.new(@colours[0], @colours[1], @colours[0]))
+    tables.push(described_class.new)
+    tables.push(described_class.new(colours[0], colours[2]))
+    tables.push(described_class.new(*colours))
+    tables.push(described_class.new(colours[0], colours[1], colours[0]))
 
     expect(tables[0].size).to eq(0)
     expect(tables[1].size).to eq(2)
@@ -23,34 +22,34 @@ RSpec.describe RTF::ColourTable do
     expect(tables[3].size).to eq(2)
 
     expect(tables[0][0]).to be_nil
-    expect(tables[1][1]).to eq(@colours[2])
-    expect(tables[2][3]).to eq(@colours[3])
+    expect(tables[1][1]).to eq(colours[2])
+    expect(tables[2][3]).to eq(colours[3])
     expect(tables[3][5]).to be_nil
 
-    expect(tables[0].index(@colours[1])).to be_nil
-    expect(tables[1].index(@colours[2])).to eq(2)
-    expect(tables[2].index(@colours[3])).to eq(4)
-    expect(tables[3].index(@colours[4])).to be_nil
+    expect(tables[0].index(colours[1])).to be_nil
+    expect(tables[1].index(colours[2])).to eq(2)
+    expect(tables[2].index(colours[3])).to eq(4)
+    expect(tables[3].index(colours[4])).to be_nil
 
-    tables[0].add(@colours[0])
+    tables[0].add(colours[0])
     expect(tables[0].size).to eq(1)
-    expect(tables[0].index(@colours[0])).to eq(1)
+    expect(tables[0].index(colours[0])).to eq(1)
 
-    tables[0] << @colours[1]
+    tables[0] << colours[1]
     expect(tables[0].size).to eq(2)
-    expect(tables[0].index(@colours[1])).to eq(2)
+    expect(tables[0].index(colours[1])).to eq(2)
 
-    tables[0].add(@colours[1])
+    tables[0].add(colours[1])
     expect(tables[0].size).to eq(2)
-    expect([tables[0][0], tables[0][1]]).to eq([@colours[0], @colours[1]])
+    expect([tables[0][0], tables[0][1]]).to eq([colours[0], colours[1]])
 
-    tables[0] << @colours[0]
+    tables[0] << colours[0]
     expect(tables[0].size).to eq(2)
-    expect([tables[0][0], tables[0][1]]).to eq([@colours[0], @colours[1]])
+    expect([tables[0][0], tables[0][1]]).to eq([colours[0], colours[1]])
 
     flags = [false, false, false, false, false]
     tables[2].each do |colour|
-      flags[@colours.index(colour)] = true unless @colours.index(colour).nil?
+      flags[colours.index(colour)] = true unless colours.index(colour).nil?
     end
     expect(flags.index(false)).to be_nil
 

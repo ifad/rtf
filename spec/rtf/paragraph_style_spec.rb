@@ -1,9 +1,8 @@
 # frozen_string_literal: true
 
-# RTF::Information class unit test class.
 RSpec.describe RTF::ParagraphStyle do
-  it 'test_basics' do
-    style = RTF::ParagraphStyle.new
+  it 'is left aligned with no spacing by default' do
+    style = described_class.new
 
     expect(style.is_character_style?).to be(false)
     expect(style.is_document_style?).to be(false)
@@ -23,8 +22,8 @@ RSpec.describe RTF::ParagraphStyle do
     expect(style.space_before).to be_nil
   end
 
-  it 'test_mutators' do
-    style = RTF::ParagraphStyle.new
+  it 'changes its settings through the accessors' do
+    style = described_class.new
 
     style.first_line_indent = 100
     expect(style.first_line_indent).to eq(100)
@@ -51,8 +50,8 @@ RSpec.describe RTF::ParagraphStyle do
     expect(style.space_before).to eq(918)
   end
 
-  it 'test_prefix' do
-    style = RTF::ParagraphStyle.new
+  it 'renders the RTF control words of its settings' do
+    style = described_class.new
 
     style.first_line_indent = 100
     expect(style.prefix(nil, nil)).to eq('\ql\fi100')

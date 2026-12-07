@@ -1,9 +1,8 @@
 # frozen_string_literal: true
 
-# RTF::Information class unit test class.
 RSpec.describe RTF::Style do
-  it 'test_basics' do
-    style = RTF::Style.new
+  it 'is neither a character, paragraph, document nor table style' do
+    style = described_class.new
 
     expect(style.is_character_style?).to be(false)
     expect(style.is_document_style?).to be(false)

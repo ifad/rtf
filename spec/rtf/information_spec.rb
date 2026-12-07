@@ -1,17 +1,16 @@
 # frozen_string_literal: true
 
-# RTF::Information class unit test class.
 RSpec.describe RTF::Information do
-  it 'test_01' do
+  it 'describes and renders the document information' do
     date = Time.local(1985, 6, 22, 14, 33, 22)
     info = []
-    info.push(RTF::Information.new)
-    info.push(RTF::Information.new('Title 1'))
-    info.push(RTF::Information.new('Title 2', 'Peter Wood'))
-    info.push(RTF::Information.new('La la la', '', 'Nowhere Ltd.'))
-    info.push(RTF::Information.new('', 'N. O. Body', 'Oobly', 'Joobly'))
-    info.push(RTF::Information.new('Title 5', 'J. Bloggs', '', '', date))
-    info.push(RTF::Information.new('Title 6', 'J. Bloggs', '', '', '1985-06-22 14:33:22 GMT'))
+    info.push(described_class.new)
+    info.push(described_class.new('Title 1'))
+    info.push(described_class.new('Title 2', 'Peter Wood'))
+    info.push(described_class.new('La la la', '', 'Nowhere Ltd.'))
+    info.push(described_class.new('', 'N. O. Body', 'Oobly', 'Joobly'))
+    info.push(described_class.new('Title 5', 'J. Bloggs', '', '', date))
+    info.push(described_class.new('Title 6', 'J. Bloggs', '', '', '1985-06-22 14:33:22 GMT'))
 
     expect(info[0].title).to be_nil
     expect(info[0].author).to be_nil

@@ -1,18 +1,17 @@
 # frozen_string_literal: true
 
-# RTF::Font class unit test class.
 RSpec.describe RTF::Font do
-  it 'test_01' do
+  it 'compares, describes and renders fonts and rejects unknown families' do
     fonts = []
-    fonts.push(RTF::Font.new(RTF::Font::MODERN, 'Courier New'))
-    fonts.push(RTF::Font.new(RTF::Font::ROMAN, 'Arial'))
-    fonts.push(RTF::Font.new(RTF::Font::SWISS, 'Tahoma'))
-    fonts.push(RTF::Font.new(RTF::Font::NIL, 'La La La'))
+    fonts.push(described_class.new(RTF::Font::MODERN, 'Courier New'))
+    fonts.push(described_class.new(RTF::Font::ROMAN, 'Arial'))
+    fonts.push(described_class.new(RTF::Font::SWISS, 'Tahoma'))
+    fonts.push(described_class.new(RTF::Font::NIL, 'La La La'))
 
-    expect(fonts[0]).to eq(fonts[0])
+    expect(fonts[0]).to eq(described_class.new(RTF::Font::MODERN, 'Courier New'))
     expect(fonts[0]).not_to eq(fonts[1])
     expect(fonts[1]).not_to eq('a string of text')
-    expect(fonts[2]).to eq(RTF::Font.new(RTF::Font::SWISS, 'Tahoma'))
+    expect(fonts[2]).to eq(described_class.new(RTF::Font::SWISS, 'Tahoma'))
 
     expect(fonts[0].family).to eq(RTF::Font::MODERN)
     expect(fonts[1].family).to eq(RTF::Font::ROMAN)
@@ -35,7 +34,7 @@ RSpec.describe RTF::Font do
     expect(fonts[3].to_rtf(-6)).to eq('\fnil La La La;')
 
     expect do
-      RTF::Font.new(12_345, 'Ningy')
+      described_class.new(12_345, 'Ningy')
     end.to raise_error(RTF::RTFError)
   end
 end

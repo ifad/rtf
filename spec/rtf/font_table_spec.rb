@@ -1,21 +1,19 @@
 # frozen_string_literal: true
 
-# RTF::FontTable class unit test class.
 RSpec.describe RTF::FontTable do
-  before do
-    @fonts = []
-    @fonts.push(RTF::Font.new(RTF::Font::MODERN, 'Courier New'))
-    @fonts.push(RTF::Font.new(RTF::Font::ROMAN, 'Arial'))
-    @fonts.push(RTF::Font.new(RTF::Font::SWISS, 'Tahoma'))
-    @fonts.push(RTF::Font.new(RTF::Font::NIL, 'La La La'))
+  let(:fonts) do
+    [RTF::Font.new(RTF::Font::MODERN, 'Courier New'),
+     RTF::Font.new(RTF::Font::ROMAN, 'Arial'),
+     RTF::Font.new(RTF::Font::SWISS, 'Tahoma'),
+     RTF::Font.new(RTF::Font::NIL, 'La La La')]
   end
 
-  it 'test_01' do
+  it 'stores unique fonts and renders the font table' do
     tables = []
-    tables.push(RTF::FontTable.new)
-    tables.push(RTF::FontTable.new(@fonts[0], @fonts[2]))
-    tables.push(RTF::FontTable.new(*@fonts))
-    tables.push(RTF::FontTable.new(@fonts[0], @fonts[2], @fonts[0]))
+    tables.push(described_class.new)
+    tables.push(described_class.new(fonts[0], fonts[2]))
+    tables.push(described_class.new(*fonts))
+    tables.push(described_class.new(fonts[0], fonts[2], fonts[0]))
 
     expect(tables[0].size).to eq(0)
     expect(tables[1].size).to eq(2)
@@ -23,34 +21,34 @@ RSpec.describe RTF::FontTable do
     expect(tables[3].size).to eq(2)
 
     expect(tables[0][2]).to be_nil
-    expect(tables[1][1]).to eq(@fonts[2])
-    expect(tables[2][3]).to eq(@fonts[3])
+    expect(tables[1][1]).to eq(fonts[2])
+    expect(tables[2][3]).to eq(fonts[3])
     expect(tables[3][2]).to be_nil
 
-    expect(tables[0].index(@fonts[0])).to be_nil
-    expect(tables[1].index(@fonts[2])).to eq(1)
-    expect(tables[2].index(@fonts[2])).to eq(2)
-    expect(tables[3].index(@fonts[1])).to be_nil
+    expect(tables[0].index(fonts[0])).to be_nil
+    expect(tables[1].index(fonts[2])).to eq(1)
+    expect(tables[2].index(fonts[2])).to eq(2)
+    expect(tables[3].index(fonts[1])).to be_nil
 
-    tables[0].add(@fonts[0])
+    tables[0].add(fonts[0])
     expect(tables[0].size).to eq(1)
-    expect(tables[0].index(@fonts[0])).to eq(0)
+    expect(tables[0].index(fonts[0])).to eq(0)
 
-    tables[0] << @fonts[1]
+    tables[0] << fonts[1]
     expect(tables[0].size).to eq(2)
-    expect(tables[0].index(@fonts[1])).to eq(1)
+    expect(tables[0].index(fonts[1])).to eq(1)
 
-    tables[0].add(@fonts[0])
+    tables[0].add(fonts[0])
     expect(tables[0].size).to eq(2)
-    expect([tables[0][0], tables[0][1]]).to eq([@fonts[0], @fonts[1]])
+    expect([tables[0][0], tables[0][1]]).to eq([fonts[0], fonts[1]])
 
-    tables[0] << @fonts[1]
+    tables[0] << fonts[1]
     expect(tables[0].size).to eq(2)
-    expect([tables[0][0], tables[0][1]]).to eq([@fonts[0], @fonts[1]])
+    expect([tables[0][0], tables[0][1]]).to eq([fonts[0], fonts[1]])
 
     flags = [false, false, false, false]
     tables[2].each do |font|
-      flags[@fonts.index(font)] = true unless @fonts.index(font).nil?
+      flags[fonts.index(font)] = true unless fonts.index(font).nil?
     end
     expect(flags.index(false)).to be_nil
 

@@ -1,17 +1,16 @@
 # frozen_string_literal: true
 
-# RTF::Information class unit test class.
 RSpec.describe RTF::Node do
-  it 'test01' do
+  it 'knows its parent, root and siblings' do
     nodes = []
-    nodes.push(RTF::Node.new(nil))
-    nodes.push(RTF::Node.new(nodes[0]))
+    nodes.push(described_class.new(nil))
+    nodes.push(described_class.new(nodes[0]))
 
     expect(nodes[0].parent).to be_nil
     expect(nodes[1].parent).not_to be_nil
     expect(nodes[1].parent).to eq(nodes[0])
 
-    expect(nodes[0].is_root?).to be_truthy
+    expect(nodes[0]).to be_is_root
     expect(nodes[1].is_root?).to be(false)
 
     expect(nodes[0].root).to eq(nodes[0])

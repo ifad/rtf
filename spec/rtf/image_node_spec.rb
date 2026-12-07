@@ -1,13 +1,10 @@
 # frozen_string_literal: true
 
-# RTF::Colour class unit test class.
 RSpec.describe RTF::ImageNode do
-  before do
-    @document = RTF::Document.new(RTF::Font.new(RTF::Font::ROMAN, 'Arial'))
-  end
+  let(:document) { RTF::Document.new(RTF::Font.new(RTF::Font::ROMAN, 'Arial')) }
 
-  it 'test_basics' do
-    image = RTF::ImageNode.new(@document, fixture_file_path('bitmap1.bmp'), 1)
+  it 'reads the image size and has no scaling or cropping' do
+    image = described_class.new(document, fixture_file_path('bitmap1.bmp'), 1)
 
     expect(image.width).to eq(20)
     expect(image.height).to eq(20)
@@ -19,8 +16,8 @@ RSpec.describe RTF::ImageNode do
     expect(image.bottom_crop).to be_nil
   end
 
-  it 'test_mutators' do
-    image = RTF::ImageNode.new(@document, fixture_file_path('jpeg2.jpg'), 1)
+  it 'changes scaling and cropping' do
+    image = described_class.new(document, fixture_file_path('jpeg2.jpg'), 1)
 
     image.x_scaling = 75
     expect(image.x_scaling).to eq(75)
@@ -41,14 +38,14 @@ RSpec.describe RTF::ImageNode do
     expect(image.left_crop).to eq(50)
   end
 
-  it 'test_image_reading' do
+  it 'reads the size of BMP, JPEG and PNG images' do
     images = []
-    images << RTF::ImageNode.new(@document, fixture_file_path('bitmap1.bmp'), 1)
-    images << RTF::ImageNode.new(@document, fixture_file_path('bitmap2.bmp'), 2)
-    images << RTF::ImageNode.new(@document, fixture_file_path('jpeg1.jpg'), 3)
-    images << RTF::ImageNode.new(@document, fixture_file_path('jpeg2.jpg'), 4)
-    images << RTF::ImageNode.new(@document, fixture_file_path('png1.png'), 5)
-    images << RTF::ImageNode.new(@document, fixture_file_path('png2.png'), 6)
+    images << described_class.new(document, fixture_file_path('bitmap1.bmp'), 1)
+    images << described_class.new(document, fixture_file_path('bitmap2.bmp'), 2)
+    images << described_class.new(document, fixture_file_path('jpeg1.jpg'), 3)
+    images << described_class.new(document, fixture_file_path('jpeg2.jpg'), 4)
+    images << described_class.new(document, fixture_file_path('png1.png'), 5)
+    images << described_class.new(document, fixture_file_path('png2.png'), 6)
 
     expect(images[0].width).to eq(20)
     expect(images[0].height).to eq(20)
@@ -64,8 +61,8 @@ RSpec.describe RTF::ImageNode do
     expect(images[5].height).to eq(456)
   end
 
-  it 'test_rtf' do
-    image = RTF::ImageNode.new(@document, fixture_file_path('png1.png'), 1)
+  it 'renders the image as hexadecimal picture data' do
+    image = described_class.new(document, fixture_file_path('png1.png'), 1)
     image.x_scaling   = 100
     image.y_scaling   = 75
     image.top_crop    = 10
@@ -108,13 +105,13 @@ RSpec.describe RTF::ImageNode do
                       "\n}}")
   end
 
-  it 'test_exceptions' do
+  it 'rejects missing files and unsupported formats' do
     expect do
-      RTF::ImageNode.new(@document, 'lalala', 1)
+      described_class.new(document, 'lalala', 1)
     end.to raise_error(Errno::ENOENT)
 
     expect do
-      RTF::ImageNode.new(@document, __FILE__, 1)
+      described_class.new(document, __FILE__, 1)
     end.to raise_error(RTF::RTFError)
   end
 end
