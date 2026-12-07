@@ -144,9 +144,28 @@ RSpec.describe RTF::Document do
     expect(document.to_rtf).to include("{\\header{\\pard\nAll pages\n\\par}}")
 
     document.header = RTF::HeaderNode.new(document, RTF::HeaderNode::LEFT_PAGE)
+
+    expect(document.to_rtf).to include('All pages')
+
     document.header = RTF::HeaderNode.new(document, RTF::HeaderNode::RIGHT_PAGE)
 
     expect(document.to_rtf).not_to include('All pages')
+  end
+
+  it 'renders the first page, right page and left page headers in this order' do
+    document = described_class.new(fonts[0])
+    [RTF::HeaderNode::LEFT_PAGE, RTF::HeaderNode::FIRST_PAGE, RTF::HeaderNode::RIGHT_PAGE].each do |type|
+      document.header = RTF::HeaderNode.new(document, type)
+    end
+
+    expect(document.to_rtf).to include("\n{\\headerf}\n{\\headerr}\n{\\headerl}\n")
+  end
+
+  it 'renders the document information' do
+    document = described_class.new(fonts[0])
+    document.information.title = 'Report'
+
+    expect(document.to_rtf).to include("\n{\\info\n{\\title Report}\n")
   end
 
   it 'omits the language when it has none' do
