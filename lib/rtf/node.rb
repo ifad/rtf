@@ -111,7 +111,7 @@ module RTF
     # This method generates the RTF equivalent for a TextNode object. This
     # method escapes any special sequences that appear in the text.
     def to_rtf
-      rtf = (@text.nil? ? '' : @text.gsub('{', '\\{').gsub('}', '\\}').gsub('\\', '\\\\'))
+      rtf = (@text.nil? ? '' : @text.gsub(/[\\{}]/) { |char| "\\#{char}" })
       # This is from lfarcy / rtf-extensions
       # I don't see the point of coding different 128<n<256 range
 
