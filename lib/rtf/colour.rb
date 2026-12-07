@@ -106,8 +106,6 @@ module RTF
     # This method iterates over the contents of a ColourTable object. This
     # iteration does not include the implicit default colour entry.
     def each(&)
-      return unless block_given?
-
       @colours.each(&)
     end
 

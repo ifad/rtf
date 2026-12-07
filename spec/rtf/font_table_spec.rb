@@ -86,4 +86,8 @@ RSpec.describe RTF::FontTable do
                                        "{\\f1\\fswiss Tahoma;}\n" \
                                        '}')
   end
+
+  it 'returns an enumerator from each without a block' do
+    expect(described_class.new(*fonts).each.to_a).to eq(fonts)
+  end
 end

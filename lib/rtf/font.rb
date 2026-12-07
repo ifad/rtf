@@ -110,7 +110,7 @@ module RTF
     # method expects a block that takes a single parameter (the next font
     # from the table).
     def each(&)
-      @fonts.each(&) if block_given?
+      @fonts.each(&)
     end
 
     # This method overloads the array dereference operator for the FontTable

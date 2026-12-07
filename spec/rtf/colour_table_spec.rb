@@ -89,4 +89,8 @@ RSpec.describe RTF::ColourTable do
                                    "\\red100\\green100\\blue100;\n" \
                                    '}')
   end
+
+  it 'returns an enumerator from each without a block' do
+    expect(described_class.new(*colours).each.to_a).to eq(colours)
+  end
 end
