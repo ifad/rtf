@@ -388,11 +388,7 @@ module RTF
     def bold(&)
       style = CharacterStyle.new
       style.bold = true
-      if block_given?
-        apply(style, &)
-      else
-        apply(style)
-      end
+      apply(style, &)
     end
 
     # This method provides a short cut means of creating an italic command
@@ -403,11 +399,7 @@ module RTF
     def italic(&)
       style = CharacterStyle.new
       style.italic = true
-      if block_given?
-        apply(style, &)
-      else
-        apply(style)
-      end
+      apply(style, &)
     end
 
     # This method provides a short cut means of creating an underline command
@@ -418,11 +410,7 @@ module RTF
     def underline(&)
       style = CharacterStyle.new
       style.underline = true
-      if block_given?
-        apply(style, &)
-      else
-        apply(style)
-      end
+      apply(style, &)
     end
 
     # This method provides a short cut means of creating a subscript command
@@ -433,11 +421,7 @@ module RTF
     def subscript(&)
       style = CharacterStyle.new
       style.subscript = true
-      if block_given?
-        apply(style, &)
-      else
-        apply(style)
-      end
+      apply(style, &)
     end
 
     # This method provides a short cut means of creating a superscript command
@@ -448,11 +432,7 @@ module RTF
     def superscript(&)
       style = CharacterStyle.new
       style.superscript = true
-      if block_given?
-        apply(style, &)
-      else
-        apply(style)
-      end
+      apply(style, &)
     end
 
     # This method provides a short cut means of creating a strike command
@@ -463,11 +443,7 @@ module RTF
     def strike(&)
       style = CharacterStyle.new
       style.strike = true
-      if block_given?
-        apply(style, &)
-      else
-        apply(style)
-      end
+      apply(style, &)
     end
 
     # This method provides a short cut means of creating a font command node.
@@ -486,11 +462,7 @@ module RTF
       style.font      = font
       style.font_size = size
       root.fonts << font
-      if block_given?
-        apply(style, &)
-      else
-        apply(style)
-      end
+      apply(style, &)
     end
 
     # This method provides a short cut means of creating a foreground colour
@@ -506,11 +478,7 @@ module RTF
       style = CharacterStyle.new
       style.foreground = colour
       root.colours << colour
-      if block_given?
-        apply(style, &)
-      else
-        apply(style)
-      end
+      apply(style, &)
     end
 
     # This method provides a short cut means of creating a background colour
@@ -526,11 +494,7 @@ module RTF
       style = CharacterStyle.new
       style.background = colour
       root.colours << colour
-      if block_given?
-        apply(style, &)
-      else
-        apply(style)
-      end
+      apply(style, &)
     end
 
     # This method provides a short cut menas of creating a colour node that
@@ -549,11 +513,7 @@ module RTF
       style.background = back
       root.colours << fore
       root.colours << back
-      if block_given?
-        apply(style, &)
-      else
-        apply(style)
-      end
+      apply(style, &)
     end
 
     # This method creates a new table node and returns it. The method accepts
