@@ -1206,19 +1206,18 @@ module RTF
       @width = @height = nil
 
       # Check what we were given.
-      src = source
-      src.binmode if src.instance_of?(File)
-      src = File.new(source, 'rb') if source.instance_of?(String)
-      if src.instance_of?(File)
+      if source.instance_of?(String)
         # Check the files existence and accessibility.
-        RTFError.fire("Unable to find the #{File.basename(source)} file.") unless File.exist?(src.path)
-        RTFError.fire("Access to the #{File.basename(source)} file denied.") unless File.readable?(src.path)
-        @source = src
+        RTFError.fire("Unable to find the #{File.basename(source)} file.") unless File.exist?(source)
+        RTFError.fire("Access to the #{File.basename(source)} file denied.") unless File.readable?(source)
+        @source = File.new(source, 'rb')
+      elsif source.instance_of?(File)
+        @source = source.binmode
       else
         RTFError.fire('Unrecognised source specified for ImageNode.')
       end
 
-      @type = get_file_type(src)
+      @type = get_file_type(@source)
       if @type.nil?
         RTFError.fire("The #{File.basename(source)} file contains an " \
                       'unknown or unsupported image type.')

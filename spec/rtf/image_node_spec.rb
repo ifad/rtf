@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'tmpdir'
+
 RSpec.describe RTF::ImageNode do
   let(:document) { RTF::Document.new(RTF::Font.new(RTF::Font::ROMAN, 'Arial')) }
 
@@ -108,10 +110,22 @@ RSpec.describe RTF::ImageNode do
   it 'rejects missing files and unsupported formats' do
     expect do
       described_class.new(document, 'lalala', 1)
-    end.to raise_error(Errno::ENOENT)
+    end.to raise_error(RTF::RTFError, 'Unable to find the lalala file.')
 
     expect do
       described_class.new(document, __FILE__, 1)
     end.to raise_error(RTF::RTFError)
+  end
+
+  it 'rejects files it cannot read' do
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, 'locked.png')
+      FileUtils.cp(fixture_file_path('png1.png'), path)
+      File.chmod(0o000, path)
+
+      expect do
+        described_class.new(document, path, 1)
+      end.to raise_error(RTF::RTFError, 'Access to the locked.png file denied.')
+    end
   end
 end
