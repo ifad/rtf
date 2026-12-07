@@ -61,7 +61,7 @@ end
 
 document.paragraph(styles['PS_NORMAL']) do |p1|
   p1 << 'This example shows the creation of a new document and the '
-  p1 << 'of textual content to it. The example also provides examples '
+  p1 << 'addition of textual content to it. The example also provides examples '
   p1 << 'of using block scope to delimit style scope (lines 40-51).'
 end
 
