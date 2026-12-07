@@ -146,6 +146,10 @@ RSpec.describe RTF::Converters::HTML do
       expect(rtf).not_to include('\u226')
     end
 
+    it 'replaces invalid UTF-8 bytes with the replacement character' do
+      expect(body("<p>C\xF4te</p><p>next</p>")).to eq("{\\pard\nC\\u65533\\'3fte\n\\par}\n{\\pard\nnext\n\\par}")
+    end
+
     it 'keeps typographic punctuation' do
       expect(body('<p>’ “ ” – —</p>'))
         .to eq("{\\pard\n\\u8217\\'3f \\u8220\\'3f \\u8221\\'3f \\u8211\\'3f \\u8212\\'3f\n\\par}")

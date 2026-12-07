@@ -165,8 +165,10 @@ The converter supports these elements:
 
 It leaves out every other element together with its content, such as tables,
 images and `h5`. It writes newlines in the text as spaces and keeps
-non-breaking spaces. It drops empty paragraphs, and a `div` that only wraps
-another `div`, as Action Text renders rich text, becomes a single paragraph.
+non-breaking spaces, and it replaces bytes that are not valid UTF-8 with the
+replacement character, U+FFFD. It drops empty paragraphs, and a `div` that
+only wraps another `div`, as Action Text renders rich text, becomes a single
+paragraph.
 
 Since version 1.0 the converter no longer cleans the HTML with Tidy, and
 `RTF::Converters::HTML.new` only takes the HTML: the `:tidy_options` and
