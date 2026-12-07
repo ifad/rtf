@@ -264,6 +264,16 @@ RSpec.describe RTF::CommandNode do
     expect(document[1].to_rtf).to eq('{\field{\*\fldinst HYPERLINK "https://example.org"}{\fldrslt block}}')
   end
 
+  it 'percent-encodes the URL characters that would break the link field' do
+    document = RTF::Document.new(RTF::Font.new(RTF::Font::ROMAN, 'Arial'))
+
+    document.link('https://example.com/a"b\c{d}e', 'text')
+    document.link(nil, 'no URL')
+
+    expect(document[0].to_rtf).to eq('{\field{\*\fldinst HYPERLINK "https://example.com/a%22b%5Cc%7Bd%7De"}{\fldrslt text}}')
+    expect(document[1].to_rtf).to eq('{\field{\*\fldinst HYPERLINK ""}{\fldrslt no URL}}')
+  end
+
   it 'appends footnotes and skips empty ones' do
     document = RTF::Document.new(RTF::Font.new(RTF::Font::ROMAN, 'Arial'))
 
