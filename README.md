@@ -170,6 +170,9 @@ replacement character, U+FFFD. It drops empty paragraphs, and a `div` that
 only wraps another `div`, as Action Text renders rich text, becomes a single
 paragraph.
 
+It raises an `RTF::RTFError` for HTML that libxml2 cannot parse to the end,
+such as elements nested more than 255 levels deep or a text longer than 10 MB.
+
 Since version 1.0 the converter no longer cleans the HTML with Tidy, and
 `RTF::Converters::HTML.new` only takes the HTML: the `:tidy_options` and
 `:noclean` options are gone.
