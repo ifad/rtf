@@ -65,13 +65,20 @@ module RTF
       end
 
       class Node # :nodoc:
+        # Elements rendered as their own line, so whitespace next to them is
+        # not shown.
+        BLOCKS = %w[blockquote br div h1 h2 h3 h4 li ol p ul].freeze
+
+        # Elements rendered inside the surrounding text.
+        INLINES = %w[a b cite code em i span strong sub sup u].freeze
+
         def initialize(node)
           @node = node
         end
 
         def to_rtf(rtf)
           case @node.name
-          when 'text'                   then rtf << @node.text.gsub(/\n+/, ' ').strip
+          when 'text'                   then rtf << text
           when 'br'                     then rtf.line_break
           when 'b', 'strong'            then rtf.bold(&recurse)
           when 'i', 'em', 'cite'        then rtf.italic(&recurse)
@@ -94,6 +101,24 @@ module RTF
 
         def recurse
           ->(rtf) { NodeSet.new(@node.children).to_rtf(rtf) }
+        end
+
+        private
+
+        # Newlines become spaces, and spaces are kept between inline content
+        # but dropped where the text starts or ends a block.
+        def text
+          text = @node.text.gsub(/\n+/, ' ')
+          text = text.lstrip if block_edge?(@node, :previous_sibling)
+          text = text.rstrip if block_edge?(@node, :next_sibling)
+          text
+        end
+
+        def block_edge?(node, direction)
+          sibling = node.public_send(direction)
+          return BLOCKS.include?(sibling.name) if sibling
+
+          !INLINES.include?(node.parent.name) || block_edge?(node.parent, direction)
         end
       end
     end

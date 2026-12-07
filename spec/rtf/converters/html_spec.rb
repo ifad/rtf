@@ -127,6 +127,22 @@ RSpec.describe RTF::Converters::HTML do
     it 'joins lines and collapses newlines into a space' do
       expect(body("<p>one\ntwo\n\nthree</p>")).to eq("{\\pard\none two three\n\\par}")
     end
+
+    it 'keeps the spaces around inline elements' do
+      expect(body('<p>Note: <b>see</b> Annex, <a href="https://example.com">the link</a> and <i>more </i>text.</p>'))
+        .to eq("{\\pard\nNote: \n{\\b\nsee\n}\n Annex, \n" \
+               "{\\field{\\*\\fldinst HYPERLINK \"https://example.com\"}{\\fldrslt the link}}\n and \n" \
+               "{\\i\nmore \n}\ntext.\n\\par}")
+    end
+
+    it 'adds no space where the HTML has none' do
+      expect(body('<p>Note:<b>see</b>Annex</p>')).to eq("{\\pard\nNote:\n{\\b\nsee\n}\nAnnex\n\\par}")
+    end
+
+    it 'trims the whitespace at the start and end of blocks' do
+      expect(body("<p>\n  Hello\n</p>\n<h4>\nJohn Doe\n(Italy)\n</h4>\n<p> <b>bold </b></p>"))
+        .to eq("{\\pard\nHello\n\\par}\n\n{\\b\\fs22\nJohn Doe (Italy)\n}\n{\\line}\n\n{\\pard\n\n{\\b\nbold\n}\n\\par}")
+    end
   end
 
   describe 'Helpers.style' do
