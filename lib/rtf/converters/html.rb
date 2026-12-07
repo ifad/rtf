@@ -85,8 +85,8 @@ module RTF
           when 'u'                      then rtf.underline(&recurse)
           when 'blockquote', 'p', 'div' then paragraph(rtf)
           when 'span'                   then recurse.call(rtf)
-          when 'sup'                    then rtf.subscript(&recurse)
-          when 'sub'                    then rtf.superscript(&recurse)
+          when 'sup'                    then rtf.superscript(&recurse)
+          when 'sub'                    then rtf.subscript(&recurse)
           when 'ul'                     then rtf.list :bullets, &recurse
           when 'ol'                     then rtf.list :decimal, &recurse
           when 'li'                     then rtf.item(&recurse)
