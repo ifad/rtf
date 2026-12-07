@@ -1,0 +1,39 @@
+name: Ruby specs
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Ruby specs
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        ruby-version: ['3.3', '3.4', '4.0']
+        channel: [stable]
+
+        include:
+          - ruby-version: 'head'
+            channel: experimental
+
+    env:
+      COVERAGE: true
+
+    continue-on-error: ${{ matrix.channel != 'stable' }}
+
+    steps:
+    - uses: actions/checkout@v7.0.1
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1.348.0
+      with:
+        ruby-version: ${{ matrix.ruby-version }}
+        bundler-cache: true
+    - name: Run specs
+      run: bundle exec rake spec
