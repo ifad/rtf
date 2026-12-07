@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-$LOAD_PATH.unshift(File.dirname(__FILE__) + "/../lib/")
+$LOAD_PATH.unshift(File.dirname(__FILE__) + '/../lib/')
 
 require 'rtf'
 
@@ -33,21 +33,19 @@ c = 1
 document.paragraph(styles['INDENTED']) do |n1|
   n1.line_break
   n1.font(Font.new(Font::MODERN, 'Courier New')) do |n2|
-    n2 << "#{sprintf('%02d', c)}   File.open('output.txt', 'w') do |file|"
+    n2 << "#{format('%02d', c)}   File.open('output.txt', 'w') do |file|"
     c += 1
     n2.line_break
-    n2 << "#{sprintf('%02d', c)}      file.write('Some text.')"
+    n2 << "#{format('%02d', c)}      file.write('Some text.')"
     c += 1
     n2.line_break
-    n2 << "#{sprintf('%02d', c)}   end"
+    n2 << "#{format('%02d', c)}   end"
   end
 end
 
 document.line_break
 document.paragraph(styles['NORMAL']) do |p|
-  p << "And there you have it. A simple example indeed."
+  p << 'And there you have it. A simple example indeed.'
 end
 
-File.open('example01.rtf', 'w') do |file|
-  file.write(document.to_rtf)
-end
+File.write('example01.rtf', document.to_rtf)

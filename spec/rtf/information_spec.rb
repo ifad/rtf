@@ -62,7 +62,7 @@ RSpec.describe RTF::Information do
     info[6].comments = 'New information comment text.'
     expect(info[6].comments).to eq('New information comment text.')
 
-    date = Time.new
+    date = Time.now
     info[6].created = date
     expect(info[6].created).to eq(date)
 

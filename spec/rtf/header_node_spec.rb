@@ -22,7 +22,7 @@ RSpec.describe RTF::HeaderNode do
   it 'test_exceptions' do
     headers = RTF::HeaderNode.new(@document)
     expect do
-      headers.footnote("La la la.")
+      headers.footnote('La la la.')
     end.to raise_error(RTF::RTFError)
   end
 end

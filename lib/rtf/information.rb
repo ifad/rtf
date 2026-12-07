@@ -6,10 +6,10 @@ module RTF
   # This class represents an information group for a RTF document.
   class Information
     # Attribute accessor.
-    attr_reader :title, :author, :company, :created, :comments
+    attr_accessor :title, :author, :company, :comments
+    attr_reader :created
 
     # Attribute mutator.
-    attr_writer :title, :author, :company, :comments
 
     # This is the constructor for the Information class.
     #
@@ -35,7 +35,7 @@ module RTF
       @author      = author
       @company     = company
       @comments    = comments
-      self.created = (creation == nil ? Time.new : creation)
+      self.created = (creation.nil? ? Time.now : creation)
     end
 
     # This method provides the created attribute mutator for the Information
@@ -55,9 +55,9 @@ module RTF
         @created = setting
       else
         datetime = Date._parse(setting.to_s).values_at(:year, :mon, :mday, :hour, :min, :sec, :zone, :wday)
-        if datetime == nil
-          RTFError.fire("Invalid document creation date/time information " \
-                        "specified.")
+        if datetime.nil?
+          RTFError.fire('Invalid document creation date/time information ' \
+                        'specified.')
         end
         @created = Time.local(datetime[0], datetime[1], datetime[2],
                               datetime[3], datetime[4], datetime[5])
@@ -74,11 +74,11 @@ module RTF
       text = StringIO.new
 
       text << "#{prefix}Information"
-      text << "\n#{prefix}   Title:    #{@title}" if @title != nil
-      text << "\n#{prefix}   Author:   #{@author}" if @author != nil
-      text << "\n#{prefix}   Company:  #{@company}" if @company != nil
-      text << "\n#{prefix}   Comments: #{@comments}" if @comments != nil
-      text << "\n#{prefix}   Created:  #{@created}" if @created != nil
+      text << "\n#{prefix}   Title:    #{@title}" unless @title.nil?
+      text << "\n#{prefix}   Author:   #{@author}" unless @author.nil?
+      text << "\n#{prefix}   Company:  #{@company}" unless @company.nil?
+      text << "\n#{prefix}   Comments: #{@comments}" unless @comments.nil?
+      text << "\n#{prefix}   Created:  #{@created}" unless @created.nil?
 
       text.string
     end
@@ -93,11 +93,11 @@ module RTF
       text = StringIO.new
 
       text << "#{prefix}{\\info"
-      text << "\n#{prefix}{\\title #{@title}}" if @title != nil
-      text << "\n#{prefix}{\\author #{@author}}" if @author != nil
-      text << "\n#{prefix}{\\company #{@company}}" if @company != nil
-      text << "\n#{prefix}{\\doccomm #{@comments}}" if @comments != nil
-      if @created != nil
+      text << "\n#{prefix}{\\title #{@title}}" unless @title.nil?
+      text << "\n#{prefix}{\\author #{@author}}" unless @author.nil?
+      text << "\n#{prefix}{\\company #{@company}}" unless @company.nil?
+      text << "\n#{prefix}{\\doccomm #{@comments}}" unless @comments.nil?
+      unless @created.nil?
         text << "\n#{prefix}{\\createim\\yr#{@created.year}"
         text << "\\mo#{@created.month}\\dy#{@created.day}"
         text << "\\hr#{@created.hour}\\min#{@created.min}}"

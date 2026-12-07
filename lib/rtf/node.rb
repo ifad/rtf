@@ -22,7 +22,7 @@ module RTF
     # if the Node has no previous peer.
     def previous_node
       peer = nil
-      if parent != nil and parent.respond_to?(:children)
+      if !parent.nil? and parent.respond_to?(:children)
         index = parent.children.index(self)
         peer = index > 0 ? parent.children[index - 1] : nil
       end
@@ -33,7 +33,7 @@ module RTF
     # if the Node has no previous peer.
     def next_node
       peer = nil
-      if parent != nil and parent.respond_to?(:children)
+      if !parent.nil? and parent.respond_to?(:children)
         index = parent.children.index(self)
         peer = parent.children[index + 1]
       end
@@ -44,13 +44,13 @@ module RTF
     # root or base element. The method returns true if the Nodes parent is
     # nil, false otherwise.
     def is_root?
-      @parent == nil
+      @parent.nil?
     end
 
     # This method traverses a Node tree to locate the root element.
     def root
       node = self
-      node = node.parent while node.parent != nil
+      node = node.parent until node.parent.nil?
       node
     end
   end # End of the Node class.
@@ -73,9 +73,7 @@ module RTF
     #             the method.
     def initialize(parent, text = nil)
       super(parent)
-      if parent == nil
-        RTFError.fire("Nil parent specified for text node.")
-      end
+      RTFError.fire('Nil parent specified for text node.') if parent.nil?
       @parent = parent
       @text   = text
     end
@@ -86,11 +84,11 @@ module RTF
     # ==== Parameters
     # text::  The String to be added to the end of the text node.
     def append(text)
-      if @text != nil
-        @text = @text + text.to_s
-      else
-        @text = text.to_s
-      end
+      @text = if @text.nil?
+                text.to_s
+              else
+                @text + text.to_s
+              end
     end
 
     # This method inserts a String into the existing text within a TextNode
@@ -103,25 +101,25 @@ module RTF
     # offset::  The numbers of characters from the first character to insert
     #           the new text at.
     def insert(text, offset)
-      if @text != nil
-        @text = @text[0, offset] + text.to_s + @text[offset, @text.length]
-      else
-        @text = text.to_s
-      end
+      @text = if @text.nil?
+                text.to_s
+              else
+                @text[0, offset] + text.to_s + @text[offset, @text.length]
+              end
     end
 
     # This method generates the RTF equivalent for a TextNode object. This
     # method escapes any special sequences that appear in the text.
     def to_rtf
-      rtf = (@text == nil ? '' : @text.gsub("{", "\\{").gsub("}", "\\}").gsub("\\", "\\\\"))
+      rtf = (@text.nil? ? '' : @text.gsub('{', '\\{').gsub('}', '\\}').gsub('\\', '\\\\'))
       # This is from lfarcy / rtf-extensions
       # I don't see the point of coding different 128<n<256 range
 
       # f1=lambda { |n| n < 128 ? n.chr : n < 256 ? "\\'#{n.to_s(16)}" : "\\u#{n}\\'3f" }
       # Encode as Unicode.
 
-      f = lambda { |n| n < 128 ? n.chr : "\\u#{n}\\'3f" }
-      rtf.encode("UTF-16LE", :undef => :replace).each_codepoint.map(&f).join('')
+      f = ->(n) { n < 128 ? n.chr : "\\u#{n}\\'3f" }
+      rtf.encode('UTF-16LE', undef: :replace).each_codepoint.map(&f).join('')
     end
   end # End of the TextNode class.
 
@@ -139,7 +137,7 @@ module RTF
     # parent::     A reference to the parent node that owners the new
     #              ContainerNode object.
     def initialize(parent)
-      super(parent)
+      super
       @children = []
       @children.concat(yield) if block_given?
     end
@@ -150,7 +148,7 @@ module RTF
     # ==== Parameters
     # node::  A reference to the Node object to be added.
     def store(node)
-      if node != nil
+      unless node.nil?
         @children.push(node) if @children.include?(Node) == false
         node.parent = self if node.parent != self
       end
@@ -171,8 +169,8 @@ module RTF
 
     # This method provides for iteration over the contents of a ContainerNode
     # object.
-    def each
-      @children.each { |child| yield child }
+    def each(&)
+      @children.each(&)
     end
 
     # This method returns a count of the number of children a ContainerNode
@@ -242,10 +240,10 @@ module RTF
     # ==== Parameters
     # text::  The String of text to be written to the node.
     def <<(text)
-      if last != nil and last.respond_to?(:text=)
+      if !last.nil? and last.respond_to?(:text=)
         last.append(text)
       else
-        self.store(TextNode.new(self, text))
+        store(TextNode.new(self, text))
       end
     end
 
@@ -256,7 +254,7 @@ module RTF
       text << '{'       if wrap?
       text << @prefix   if @prefix
 
-      self.each do |entry|
+      each do |entry|
         text << "\n" if split?
         text << entry.to_rtf
       end
@@ -281,7 +279,7 @@ module RTF
     def paragraph(style = nil)
       node = ParagraphNode.new(self, style)
       yield node if block_given?
-      self.store(node)
+      store(node)
     end
 
     # This method provides a short cut means of creating a new ordered or
@@ -306,21 +304,21 @@ module RTF
     def list(kind = :bullets)
       node = ListNode.new(self)
       yield node.list(kind)
-      self.store(node)
+      store(node)
     end
 
     def link(url, text = nil)
       node = LinkNode.new(self, url)
       node << text if text
       yield node   if block_given?
-      self.store(node)
+      store(node)
     end
 
     # This method provides a short cut means of creating a line break command
     # node. This command node does not take a block and may possess no other
     # content.
     def line_break
-      self.store(CommandNode.new(self, '\line', nil, false))
+      store(CommandNode.new(self, '\line', nil, false))
       nil
     end
 
@@ -329,13 +327,13 @@ module RTF
     # ==== Parameters
     # text::  A string containing the text for the footnote.
     def footnote(text)
-      if text != nil && text != ''
-        mark = CommandNode.new(self, '\fs16\up6\chftn', nil, false)
-        note = CommandNode.new(self, '\footnote {\fs16\up6\chftn}', nil, false)
-        note.paragraph << text
-        self.store(mark)
-        self.store(note)
-      end
+      return unless !text.nil? && text != ''
+
+      mark = CommandNode.new(self, '\fs16\up6\chftn', nil, false)
+      note = CommandNode.new(self, '\footnote {\fs16\up6\chftn}', nil, false)
+      note.paragraph << text
+      store(mark)
+      store(note)
     end
 
     # This method inserts a new image at the current position in a node.
@@ -348,7 +346,7 @@ module RTF
     # RTFError::  Generated whenever an invalid or inaccessible file is
     #             specified or the image file type is not supported.
     def image(source)
-      self.store(ImageNode.new(self, source, root.get_id))
+      store(ImageNode.new(self, source, root.get_id))
     end
 
     # This method provides a short cut means for applying multiple styles via
@@ -367,19 +365,19 @@ module RTF
     def apply(style)
       # Check the input style.
       if style.is_character_style? == false
-        RTFError.fire("Non-character style specified to the " \
-                      "CommandNode#apply() method.")
+        RTFError.fire('Non-character style specified to the ' \
+                      'CommandNode#apply() method.')
       end
 
       # Store fonts and colours.
-      root.colours << style.foreground if style.foreground != nil
-      root.colours << style.background if style.background != nil
-      root.fonts << style.font if style.font != nil
+      root.colours << style.foreground unless style.foreground.nil?
+      root.colours << style.background unless style.background.nil?
+      root.fonts << style.font unless style.font.nil?
 
       # Generate the command node.
       node = CommandNode.new(self, style.prefix(root.fonts, root.colours))
       yield node if block_given?
-      self.store(node)
+      store(node)
     end
 
     # This method provides a short cut means of creating a bold command node.
@@ -387,11 +385,11 @@ module RTF
     # will be a reference to the bold node created. After the block is
     # complete the bold node is appended to the end of the child nodes on
     # the object that the method is call against.
-    def bold
+    def bold(&)
       style = CharacterStyle.new
       style.bold = true
       if block_given?
-        apply(style) { |node| yield node }
+        apply(style, &)
       else
         apply(style)
       end
@@ -402,11 +400,11 @@ module RTF
     # which will be a reference to the italic node created. After the block is
     # complete the italic node is appended to the end of the child nodes on
     # the object that the method is call against.
-    def italic
+    def italic(&)
       style = CharacterStyle.new
       style.italic = true
       if block_given?
-        apply(style) { |node| yield node }
+        apply(style, &)
       else
         apply(style)
       end
@@ -417,11 +415,11 @@ module RTF
     # which will be a reference to the underline node created. After the block
     # is complete the underline node is appended to the end of the child nodes
     # on the object that the method is call against.
-    def underline
+    def underline(&)
       style = CharacterStyle.new
       style.underline = true
       if block_given?
-        apply(style) { |node| yield node }
+        apply(style, &)
       else
         apply(style)
       end
@@ -432,11 +430,11 @@ module RTF
     # which will be a reference to the subscript node created. After the
     # block is complete the subscript node is appended to the end of the
     # child nodes on the object that the method is call against.
-    def subscript
+    def subscript(&)
       style = CharacterStyle.new
       style.subscript = true
       if block_given?
-        apply(style) { |node| yield node }
+        apply(style, &)
       else
         apply(style)
       end
@@ -447,11 +445,11 @@ module RTF
     # which will be a reference to the superscript node created. After the
     # block is complete the superscript node is appended to the end of the
     # child nodes on the object that the method is call against.
-    def superscript
+    def superscript(&)
       style = CharacterStyle.new
       style.superscript = true
       if block_given?
-        apply(style) { |node| yield node }
+        apply(style, &)
       else
         apply(style)
       end
@@ -462,11 +460,11 @@ module RTF
     # which will be a reference to the strike node created. After the
     # block is complete the strike node is appended to the end of the
     # child nodes on the object that the method is call against.
-    def strike
+    def strike(&)
       style = CharacterStyle.new
       style.strike = true
       if block_given?
-        apply(style) { |node| yield node }
+        apply(style, &)
       else
         apply(style)
       end
@@ -483,13 +481,13 @@ module RTF
     #         within the node.
     # size::  An integer size setting for the font. Defaults to nil to
     #         indicate that the current font size should be used.
-    def font(font, size = nil)
+    def font(font, size = nil, &)
       style = CharacterStyle.new
       style.font      = font
       style.font_size = size
       root.fonts << font
       if block_given?
-        apply(style) { |node| yield node }
+        apply(style, &)
       else
         apply(style)
       end
@@ -504,12 +502,12 @@ module RTF
     #
     # ==== Parameters
     # colour::  The foreground colour to be applied by the command.
-    def foreground(colour)
+    def foreground(colour, &)
       style = CharacterStyle.new
       style.foreground = colour
       root.colours << colour
       if block_given?
-        apply(style) { |node| yield node }
+        apply(style, &)
       else
         apply(style)
       end
@@ -524,12 +522,12 @@ module RTF
     #
     # ==== Parameters
     # colour::  The background colour to be applied by the command.
-    def background(colour)
+    def background(colour, &)
       style = CharacterStyle.new
       style.background = colour
       root.colours << colour
       if block_given?
-        apply(style) { |node| yield node }
+        apply(style, &)
       else
         apply(style)
       end
@@ -545,14 +543,14 @@ module RTF
     # ==== Parameters
     # fore::  The foreground colour to be applied by the command.
     # back::  The background colour to be applied by the command.
-    def colour(fore, back)
+    def colour(fore, back, &)
       style = CharacterStyle.new
       style.foreground = fore
       style.background = back
       root.colours << fore
       root.colours << back
       if block_given?
-        apply(style) { |node| yield node }
+        apply(style, &)
       else
         apply(style)
       end
@@ -574,10 +572,10 @@ module RTF
       node
     end
 
-    alias :write  :<<
-    alias :color  :colour
-    alias :split? :split
-    alias :wrap?  :wrap
+    alias write  <<
+    alias color  colour
+    alias split? split
+    alias wrap?  wrap
   end # End of the CommandNode class.
 
   # This class represents a paragraph within an RTF document.
@@ -598,7 +596,7 @@ module RTF
   #
   class ListNode < CommandNode
     def initialize(parent)
-      prefix  = "\\"
+      prefix  = '\\'
 
       suffix  = +'\pard'
       suffix << ListLevel::ResetTabs.map { |tw| "\\tx#{tw}" }.join
@@ -615,7 +613,7 @@ module RTF
     # ==== Parameters
     # kind::  The kind of this list level, may be either :bullets or :decimal
     def list(kind)
-      self.store ListLevelNode.new(self, @template, kind)
+      store ListLevelNode.new(self, @template, kind)
     end
   end
 
@@ -651,14 +649,14 @@ module RTF
     def item
       node = ListTextNode.new(self, @level)
       yield node
-      self.store(node)
+      store(node)
     end
 
     # Creates a new +ListLevelNode+ to implement nested lists
     def list(kind = @kind)
       node = ListLevelNode.new(self, @template, kind, @level.level + 1)
       yield node
-      self.store(node)
+      store(node)
     end
   end
 
@@ -680,14 +678,14 @@ module RTF
     private
 
     def siblings_count
-      parent.children.select { |n| n.kind_of?(self.class) }.size
+      parent.children.select { |n| n.is_a?(self.class) }.size
     end
   end
 
   class LinkNode < CommandNode
     def initialize(parent, url)
       prefix = "\\field{\\*\\fldinst HYPERLINK \"#{url}\"}{\\fldrslt "
-      suffix = "}"
+      suffix = '}'
 
       super(parent, prefix, suffix, false)
     end
@@ -720,9 +718,9 @@ module RTF
         end
 
       elsif block
-        block.arity < 1 ? self.instance_eval(&block) : block.call(self)
+        block.arity < 1 ? instance_eval(&block) : yield(self)
       else
-        raise "You should use 0 or >2 args"
+        raise 'You should use 0 or >2 args'
       end
       @cell_margin = 100
     end
@@ -744,7 +742,7 @@ module RTF
     # width::  The border width setting to apply. Negative values are ignored
     #          and zero switches the border off.
     def border_width=(width)
-      self.each { |row| row.border_width = width }
+      each { |row| row.border_width = width }
     end
 
     # This method assigns a shading colour to a specified row within a
@@ -757,7 +755,7 @@ module RTF
     #           to be used. Set to nil to clear shading.
     def row_shading_colour(index, colour)
       row = self[index]
-      row.shading_colour = colour if row != nil
+      row.shading_colour = colour unless row.nil?
     end
 
     # This method assigns a shading colour to a specified column within a
@@ -769,9 +767,9 @@ module RTF
     # colour::  A reference to a Colour object representing the shading colour
     #           to be used. Set to nil to clear shading.
     def column_shading_colour(index, colour)
-      self.each do |row|
+      each do |row|
         cell = row[index]
-        cell.shading_colour = colour if cell != nil
+        cell.shading_colour = colour unless cell.nil?
       end
     end
 
@@ -786,13 +784,13 @@ module RTF
     # colour::  A reference to a Colour object representing the shading colour
     #           to be applied. Set to nil to remove shading.
     def shading_colour(colour)
-      if block_given?
-        0.upto(self.size - 1) do |x|
-          row = self[x]
-          0.upto(row.size - 1) do |y|
-            apply = yield row[y], x, y
-            row[y].shading_colour = colour if apply
-          end
+      return unless block_given?
+
+      0.upto(size - 1) do |x|
+        row = self[x]
+        0.upto(row.size - 1) do |y|
+          apply = yield row[y], x, y
+          row[y].shading_colour = colour if apply
         end
       end
     end
@@ -802,8 +800,8 @@ module RTF
     #
     # ==== Parameters
     # node::  A reference to the node to be added.
-    def store(node)
-      RTFError.fire("Table nodes cannot have nodes added to.")
+    def store(_node)
+      RTFError.fire('Table nodes cannot have nodes added to.')
     end
 
     # This method generates the RTF document text for a TableCellNode object.
@@ -811,7 +809,7 @@ module RTF
       text = StringIO.new
       size = 0
 
-      self.each do |row|
+      each do |row|
         if size > 0
           text << "\n"
         else
@@ -823,9 +821,9 @@ module RTF
       text.string
     end
 
-    alias :column_shading_color :column_shading_colour
-    alias :row_shading_color :row_shading_colour
-    alias :shading_color :shading_colour
+    alias column_shading_color column_shading_colour
+    alias row_shading_color row_shading_colour
+    alias shading_color shading_colour
   end # End of the TableNode class.
 
   # This class represents a row within an RTF table. The TableRowNode is a
@@ -862,7 +860,7 @@ module RTF
     # width::  The border width setting to apply. Negative values are ignored
     #          and zero switches the border off.
     def border_width=(width)
-      self.each { |cell| cell.border_width = width }
+      each { |cell| cell.border_width = width }
     end
 
     # This method overloads the parent= method inherited from the Node class
@@ -870,8 +868,8 @@ module RTF
     #
     # ==== Parameters
     # parent::  A reference to the new node parent.
-    def parent=(parent)
-      RTFError.fire("Table row nodes cannot have their parent changed.")
+    def parent=(_parent)
+      RTFError.fire('Table row nodes cannot have their parent changed.')
     end
 
     # This method sets the shading colour for a row.
@@ -880,7 +878,7 @@ module RTF
     # colour::  A reference to the Colour object that represents the new
     #           shading colour. Set to nil to switch shading off.
     def shading_colour=(colour)
-      self.each { |cell| cell.shading_colour = colour }
+      each { |cell| cell.shading_colour = colour }
     end
 
     # This method overloads the store method inherited from the ContainerNode
@@ -899,7 +897,7 @@ module RTF
       offset = 0
 
       text << "\\trowd\\tgraph#{parent.cell_margin}"
-      self.each do |entry|
+      each do |entry|
         widths = entry.border_widths
         colour = entry.shading_colour
 
@@ -908,7 +906,7 @@ module RTF
         text << "\\clbrdrl\\brdrw#{widths[3]}\\brdrs" if widths[3] != 0
         text << "\\clbrdrb\\brdrw#{widths[2]}\\brdrs" if widths[2] != 0
         text << "\\clbrdrr\\brdrw#{widths[1]}\\brdrs" if widths[1] != 0
-        text << "\\clcbpat#{root.colours.index(colour)}" if colour != nil
+        text << "\\clcbpat#{root.colours.index(colour)}" unless colour.nil?
         text << "\\cellx#{entry.width + offset}"
         temp << "\n#{entry.to_rtf}"
         offset += entry.width
@@ -950,16 +948,16 @@ module RTF
     def initialize(row, width = DEFAULT_WIDTH, style = nil, top = nil, right = nil,
                    bottom = nil, left = nil)
       super(row, nil)
-      if style != nil && style.is_paragraph_style? == false
-        RTFError.fire("Non-paragraph style specified for TableCellNode " \
-                      "constructor.")
+      if !style.nil? && style.is_paragraph_style? == false
+        RTFError.fire('Non-paragraph style specified for TableCellNode ' \
+                      'constructor.')
       end
 
-      @width          = (width != nil && width > 0) ? width : DEFAULT_WIDTH
-      @borders        = [(top != nil && top > 0) ? top : nil,
-                         (right != nil && right > 0) ? right : nil,
-                         (bottom != nil && bottom > 0) ? bottom : nil,
-                         (left != nil && left > 0) ? left : nil]
+      @width          = !width.nil? && width > 0 ? width : DEFAULT_WIDTH
+      @borders        = [!top.nil? && top > 0 ? top : nil,
+                         !right.nil? && right > 0 ? right : nil,
+                         !bottom.nil? && bottom > 0 ? bottom : nil,
+                         !left.nil? && left > 0 ? left : nil]
       @shading_colour = nil
       @style          = style
     end
@@ -974,9 +972,9 @@ module RTF
     # ==== Exceptions
     # RTFError::  Generated whenever an invalid style setting is specified.
     def style=(style)
-      if style != nil && style.is_paragraph_style? == false
-        RTFError.fire("Non-paragraph style specified for TableCellNode " \
-                      "constructor.")
+      if !style.nil? && style.is_paragraph_style? == false
+        RTFError.fire('Non-paragraph style specified for TableCellNode ' \
+                      'constructor.')
       end
       @style = style
     end
@@ -988,7 +986,7 @@ module RTF
     # ==== Parameters
     # width::  The setting for the width of the border.
     def border_width=(width)
-      size = width == nil ? 0 : width
+      size = width.nil? ? 0 : width
       if size > 0
         @borders[0] = @borders[1] = @borders[2] = @borders[3] = size.to_i
       else
@@ -1002,12 +1000,8 @@ module RTF
     # ==== Parameters
     # width::  The new border width setting.
     def top_border_width=(width)
-      size = width == nil ? 0 : width
-      if size > 0
-        @borders[0] = size.to_i
-      else
-        @borders[0] = nil
-      end
+      size = width.nil? ? 0 : width
+      @borders[0] = (size.to_i if size > 0)
     end
 
     # This method assigns a border width to the right side of a table cell.
@@ -1016,12 +1010,8 @@ module RTF
     # ==== Parameters
     # width::  The new border width setting.
     def right_border_width=(width)
-      size = width == nil ? 0 : width
-      if size > 0
-        @borders[1] = size.to_i
-      else
-        @borders[1] = nil
-      end
+      size = width.nil? ? 0 : width
+      @borders[1] = (size.to_i if size > 0)
     end
 
     # This method assigns a border width to the bottom side of a table cell.
@@ -1030,12 +1020,8 @@ module RTF
     # ==== Parameters
     # width::  The new border width setting.
     def bottom_border_width=(width)
-      size = width == nil ? 0 : width
-      if size > 0
-        @borders[2] = size.to_i
-      else
-        @borders[2] = nil
-      end
+      size = width.nil? ? 0 : width
+      @borders[2] = (size.to_i if size > 0)
     end
 
     # This method assigns a border width to the left side of a table cell.
@@ -1044,12 +1030,8 @@ module RTF
     # ==== Parameters
     # width::  The new border width setting.
     def left_border_width=(width)
-      size = width == nil ? 0 : width
-      if size > 0
-        @borders[3] = size.to_i
-      else
-        @borders[3] = nil
-      end
+      size = width.nil? ? 0 : width
+      @borders[3] = (size.to_i if size > 0)
     end
 
     # This method alters the shading colour associated with a TableCellNode
@@ -1067,28 +1049,28 @@ module RTF
     # The values are inserted in top, right, bottom, left order.
     def border_widths
       widths = []
-      @borders.each { |entry| widths.push(entry == nil ? 0 : entry) }
+      @borders.each { |entry| widths.push(entry.nil? ? 0 : entry) }
       widths
     end
 
     # This method fetches the width for top border of a cell.
     def top_border_width
-      @borders[0] == nil ? 0 : @borders[0]
+      @borders[0].nil? ? 0 : @borders[0]
     end
 
     # This method fetches the width for right border of a cell.
     def right_border_width
-      @borders[1] == nil ? 0 : @borders[1]
+      @borders[1].nil? ? 0 : @borders[1]
     end
 
     # This method fetches the width for bottom border of a cell.
     def bottom_border_width
-      @borders[2] == nil ? 0 : @borders[2]
+      @borders[2].nil? ? 0 : @borders[2]
     end
 
     # This method fetches the width for left border of a cell.
     def left_border_width
-      @borders[3] == nil ? 0 : @borders[3]
+      @borders[3].nil? ? 0 : @borders[3]
     end
 
     # This method overloads the paragraph method inherited from the
@@ -1096,9 +1078,9 @@ module RTF
     #
     # ==== Parameters
     # style::  The paragraph style, ignored
-    def paragraph(style = nil)
-      RTFError.fire("TableCellNode#paragraph() called. Table cells cannot " \
-                    "contain paragraphs.")
+    def paragraph(_style = nil)
+      RTFError.fire('TableCellNode#paragraph() called. Table cells cannot ' \
+                    'contain paragraphs.')
     end
 
     # This method overloads the parent= method inherited from the Node class
@@ -1106,8 +1088,8 @@ module RTF
     #
     # ==== Parameters
     # parent::  A reference to the new node parent.
-    def parent=(parent)
-      RTFError.fire("Table cell nodes cannot have their parent changed.")
+    def parent=(_parent)
+      RTFError.fire('Table cell nodes cannot have their parent changed.')
     end
 
     # This method overrides the table method inherited from CommandNode to
@@ -1118,26 +1100,26 @@ module RTF
     # columns::  The number of columns for the table.
     # *widths::  One or more integers representing the widths for the table
     #            columns.
-    def table(rows, columns, *widths)
-      RTFError.fire("TableCellNode#table() called. Nested tables not allowed.")
+    def table(_rows, _columns, *_widths)
+      RTFError.fire('TableCellNode#table() called. Nested tables not allowed.')
     end
 
     # This method generates the RTF document text for a TableCellNode object.
     def to_rtf
       text = StringIO.new
-      separator = split? ? "\n" : " "
-      line      = (separator == " ")
+      separator = split? ? "\n" : ' '
+      line      = (separator == ' ')
 
-      text << "\\pard\\intbl"
-      text << @style.prefix(nil, nil) if @style != nil
+      text << '\\pard\\intbl'
+      text << @style.prefix(nil, nil) unless @style.nil?
       text << separator
-      self.each do |entry|
+      each do |entry|
         text << "\n" if line
         line = true
         text << entry.to_rtf
       end
-      text << (split? ? "\n" : " ")
-      text << "\\cell"
+      text << (split? ? "\n" : ' ')
+      text << '\\cell'
 
       text.string
     end
@@ -1158,10 +1140,9 @@ module RTF
     FIRST_PAGE                                 = :headerf
 
     # Attribute accessor.
-    attr_reader :type
+    attr_accessor :type
 
     # Attribute mutator.
-    attr_writer :type
 
     # This is the constructor for the HeaderNode class.
     #
@@ -1183,8 +1164,8 @@ module RTF
     #
     # ==== Exceptions
     # RTFError::  Always generated whenever this method is called.
-    def footnote(text)
-      RTFError.fire("Footnotes are not permitted in page headers.")
+    def footnote(_text)
+      RTFError.fire('Footnotes are not permitted in page headers.')
     end
   end # End of the HeaderNode class.
 
@@ -1203,10 +1184,9 @@ module RTF
     FIRST_PAGE                                 = :footerf
 
     # Attribute accessor.
-    attr_reader :type
+    attr_accessor :type
 
     # Attribute mutator.
-    attr_writer :type
 
     # This is the constructor for the FooterNode class.
     #
@@ -1228,8 +1208,8 @@ module RTF
     #
     # ==== Exceptions
     # RTFError::  Always generated whenever this method is called.
-    def footnote(text)
-      RTFError.fire("Footnotes are not permitted in page footers.")
+    def footnote(_text)
+      RTFError.fire('Footnotes are not permitted in page footers.')
     end
   end # End of the FooterNode class.
 
@@ -1253,12 +1233,10 @@ module RTF
     BIG_ENDIAN                                 = :big
 
     # Attribute accessor.
-    attr_reader :x_scaling, :y_scaling, :top_crop, :right_crop, :bottom_crop,
-                :left_crop, :width, :height
+    attr_accessor :x_scaling, :y_scaling, :top_crop, :right_crop, :bottom_crop, :left_crop
+    attr_reader :width, :height
 
     # Attribute mutator.
-    attr_writer :x_scaling, :y_scaling, :top_crop, :right_crop, :bottom_crop,
-                :left_crop
 
     # This is the constructor for the ImageNode class.
     #
@@ -1289,21 +1267,17 @@ module RTF
       src = File.new(source, 'rb') if source.instance_of?(String)
       if src.instance_of?(File)
         # Check the files existence and accessibility.
-        if !File.exist?(src.path)
-          RTFError.fire("Unable to find the #{File.basename(source)} file.")
-        end
-        if !File.readable?(src.path)
-          RTFError.fire("Access to the #{File.basename(source)} file denied.")
-        end
+        RTFError.fire("Unable to find the #{File.basename(source)} file.") unless File.exist?(src.path)
+        RTFError.fire("Access to the #{File.basename(source)} file denied.") unless File.readable?(src.path)
         @source = src
       else
-        RTFError.fire("Unrecognised source specified for ImageNode.")
+        RTFError.fire('Unrecognised source specified for ImageNode.')
       end
 
       @type = get_file_type(src)
-      if @type == nil
+      if @type.nil?
         RTFError.fire("The #{File.basename(source)} file contains an " \
-                      "unknown or unsupported image type.")
+                      'unknown or unsupported image type.')
       end
 
       @width, @height = get_dimensions
@@ -1346,17 +1320,17 @@ module RTF
 
       # text << '{\pard{\*\shppict{\pict'
       text << '{\*\shppict{\pict'
-      text << "\\picscalex#{@x_scaling}" if @x_scaling != nil
-      text << "\\picscaley#{@y_scaling}" if @y_scaling != nil
-      text << "\\piccropl#{@left_crop}" if @left_crop != nil
-      text << "\\piccropr#{@right_crop}" if @right_crop != nil
-      text << "\\piccropt#{@top_crop}" if @top_crop != nil
-      text << "\\piccropb#{@bottom_crop}" if @bottom_crop != nil
+      text << "\\picscalex#{@x_scaling}" unless @x_scaling.nil?
+      text << "\\picscaley#{@y_scaling}" unless @y_scaling.nil?
+      text << "\\piccropl#{@left_crop}" unless @left_crop.nil?
+      text << "\\piccropr#{@right_crop}" unless @right_crop.nil?
+      text << "\\piccropt#{@top_crop}" unless @top_crop.nil?
+      text << "\\piccropb#{@bottom_crop}" unless @bottom_crop.nil?
       text << "\\picw#{@width}\\pich#{@height}\\bliptag#{@id}"
       text << "\\#{@type.id2name}\n"
       @source.each_byte { |byte| @read << byte } if @source.eof? == false
       @read.each do |byte|
-        text << ("%02x" % byte)
+        text << ('%02x' % byte)
         count += 1
         if count == 40
           text << "\n"
@@ -1396,7 +1370,7 @@ module RTF
         from = 'C4'
         to   = signed ? 'l' : 'L'
       end
-      data.pack(from).unpack(to)[0]
+      data.pack(from).unpack1(to)
     end
 
     # This method loads the data for an image from its source. The method
@@ -1416,19 +1390,17 @@ module RTF
           @read << @source.getbyte
           done = yield @read[-1]
         end
-      else
-        if size != nil
-          if size > 0
-            total = 0
-            while @source.eof? == false && total < size
+      elsif !size.nil?
+        if size > 0
+          total = 0
+          while @source.eof? == false && total < size
 
-              @read << @source.getbyte
-              total += 1
-            end
+            @read << @source.getbyte
+            total += 1
           end
-        else
-          @source.each_byte { |byte| @read << byte }
         end
+      else
+        @source.each_byte { |byte| @read << byte }
       end
     end
 
@@ -1453,7 +1425,7 @@ module RTF
           else
             # Skip the marker block.
             read_source(2)
-            read_source(@read[-2, 2].pack('C2').unpack('n')[0] - 2)
+            read_source(@read[-2, 2].pack('C2').unpack1('n') - 2)
           end
         end
       elsif @type == PNG
@@ -1622,11 +1594,10 @@ module RTF
     LC_VIETNAMESE                    = 1066
 
     # Attribute accessor.
-    attr_reader :fonts, :lists, :colours, :information, :character_set,
-                :language, :style
+    attr_accessor :character_set, :language
+    attr_reader :fonts, :lists, :colours, :information, :style
 
     # Attribute mutator.
-    attr_writer :character_set, :language
 
     # This is a constructor for the Document class.
     #
@@ -1647,7 +1618,7 @@ module RTF
       @information   = Information.new
       @character_set = character
       @language      = language
-      @style         = style == nil ? DocumentStyle.new : style
+      @style         = style.nil? ? DocumentStyle.new : style
       @headers       = [nil, nil, nil, nil]
       @footers       = [nil, nil, nil, nil]
       @id            = 0
@@ -1657,7 +1628,7 @@ module RTF
     # identifier that is unique within the document.
     def get_id
       @id += 1
-      Time.now().strftime('%d%m%y') + @id.to_s
+      Time.now.strftime('%d%m%y') + @id.to_s
     end
 
     # Attribute accessor.
@@ -1762,13 +1733,13 @@ module RTF
     #
     # ==== Exceptions
     # RTFError::  Generated whenever this method is called.
-    def parent=(parent)
-      RTFError.fire("Document objects may not have a parent.")
+    def parent=(_parent)
+      RTFError.fire('Document objects may not have a parent.')
     end
 
     # This method inserts a page break into a document.
     def page_break
-      self.store(CommandNode.new(self, '\page', nil, false))
+      store(CommandNode.new(self, '\page', nil, false))
       nil
     end
 
@@ -1790,30 +1761,26 @@ module RTF
 
       text << "{#{prefix}\\#{@character_set.id2name}"
       text << "\\deff#{@default_font}"
-      text << "\\deflang#{@language}" if @language != nil
-      text << "\\plain\\fs24\\fet1"
+      text << "\\deflang#{@language}" unless @language.nil?
+      text << '\\plain\\fs24\\fet1'
       text << "\n#{@fonts.to_rtf}"
       text << "\n#{@colours.to_rtf}" if @colours.size > 0
       text << "\n#{@information.to_rtf}"
       text << "\n#{@lists.to_rtf}"
       if @headers.compact != []
-        text << "\n#{@headers[3].to_rtf}" if @headers[3] != nil
-        text << "\n#{@headers[2].to_rtf}" if @headers[2] != nil
-        text << "\n#{@headers[1].to_rtf}" if @headers[1] != nil
-        if @headers[1] == nil or @headers[2] == nil
-          text << "\n#{@headers[0].to_rtf}"
-        end
+        text << "\n#{@headers[3].to_rtf}" unless @headers[3].nil?
+        text << "\n#{@headers[2].to_rtf}" unless @headers[2].nil?
+        text << "\n#{@headers[1].to_rtf}" unless @headers[1].nil?
+        text << "\n#{@headers[0].to_rtf}" if @headers[1].nil? or @headers[2].nil?
       end
       if @footers.compact != []
-        text << "\n#{@footers[3].to_rtf}" if @footers[3] != nil
-        text << "\n#{@footers[2].to_rtf}" if @footers[2] != nil
-        text << "\n#{@footers[1].to_rtf}" if @footers[1] != nil
-        if @footers[1] == nil or @footers[2] == nil
-          text << "\n#{@footers[0].to_rtf}"
-        end
+        text << "\n#{@footers[3].to_rtf}" unless @footers[3].nil?
+        text << "\n#{@footers[2].to_rtf}" unless @footers[2].nil?
+        text << "\n#{@footers[1].to_rtf}" unless @footers[1].nil?
+        text << "\n#{@footers[0].to_rtf}" if @footers[1].nil? or @footers[2].nil?
       end
-      text << "\n#{@style.prefix(self)}" if @style != nil
-      self.each { |entry| text << "\n#{entry.to_rtf}" }
+      text << "\n#{@style.prefix(self)}" unless @style.nil?
+      each { |entry| text << "\n#{entry.to_rtf}" }
       text << "\n}"
 
       text.string

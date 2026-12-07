@@ -75,7 +75,7 @@ RSpec.describe RTF::TableCellNode do
     cells = []
     cells.push(RTF::TableCellNode.new(@row))
     cells.push(RTF::TableCellNode.new(@row))
-    cells[1] << "Added text."
+    cells[1] << 'Added text.'
 
     expect(cells[0].to_rtf).to eq("\\pard\\intbl\n\n\\cell")
     expect(cells[1].to_rtf).to eq("\\pard\\intbl\nAdded text.\n\\cell")

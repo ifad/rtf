@@ -4,10 +4,10 @@
 RSpec.describe RTF::FontTable do
   before do
     @fonts = []
-    @fonts.push(RTF::Font.new(RTF::Font::MODERN, "Courier New"))
-    @fonts.push(RTF::Font.new(RTF::Font::ROMAN, "Arial"))
-    @fonts.push(RTF::Font.new(RTF::Font::SWISS, "Tahoma"))
-    @fonts.push(RTF::Font.new(RTF::Font::NIL, "La La La"))
+    @fonts.push(RTF::Font.new(RTF::Font::MODERN, 'Courier New'))
+    @fonts.push(RTF::Font.new(RTF::Font::ROMAN, 'Arial'))
+    @fonts.push(RTF::Font.new(RTF::Font::SWISS, 'Tahoma'))
+    @fonts.push(RTF::Font.new(RTF::Font::NIL, 'La La La'))
   end
 
   it 'test_01' do
@@ -50,42 +50,42 @@ RSpec.describe RTF::FontTable do
 
     flags = [false, false, false, false]
     tables[2].each do |font|
-      flags[@fonts.index(font)] = true if @fonts.index(font) != nil
+      flags[@fonts.index(font)] = true unless @fonts.index(font).nil?
     end
     expect(flags.index(false)).to be_nil
 
     expect(tables[0].to_s).to eq("Font Table (2 fonts)\n   " \
                                  "Family: modern, Name: Courier New\n   " \
-                                 "Family: roman, Name: Arial")
+                                 'Family: roman, Name: Arial')
     expect(tables[1].to_s(6)).to eq("      Font Table (2 fonts)\n         " \
                                     "Family: modern, Name: Courier New\n         " \
-                                    "Family: swiss, Name: Tahoma")
+                                    'Family: swiss, Name: Tahoma')
     expect(tables[2].to_s(3)).to eq("   Font Table (4 fonts)\n      " \
                                     "Family: modern, Name: Courier New\n      " \
                                     "Family: roman, Name: Arial\n      " \
                                     "Family: swiss, Name: Tahoma\n      " \
-                                    "Family: nil, Name: La La La")
+                                    'Family: nil, Name: La La La')
     expect(tables[3].to_s(-10)).to eq("Font Table (2 fonts)\n   " \
                                       "Family: modern, Name: Courier New\n   " \
-                                      "Family: swiss, Name: Tahoma")
+                                      'Family: swiss, Name: Tahoma')
 
     expect(tables[0].to_rtf).to eq("{\\fonttbl\n" \
                                    "{\\f0\\fmodern Courier New;}\n" \
                                    "{\\f1\\froman Arial;}\n" \
-                                   "}")
+                                   '}')
     expect(tables[1].to_rtf(4)).to eq("    {\\fonttbl\n    " \
                                       "{\\f0\\fmodern Courier New;}\n    " \
                                       "{\\f1\\fswiss Tahoma;}\n    " \
-                                      "}")
+                                      '}')
     expect(tables[2].to_rtf(2)).to eq("  {\\fonttbl\n  " \
                                       "{\\f0\\fmodern Courier New;}\n  " \
                                       "{\\f1\\froman Arial;}\n  " \
                                       "{\\f2\\fswiss Tahoma;}\n  " \
                                       "{\\f3\\fnil La La La;}\n  " \
-                                      "}")
+                                      '}')
     expect(tables[3].to_rtf(-6)).to eq("{\\fonttbl\n" \
                                        "{\\f0\\fmodern Courier New;}\n" \
                                        "{\\f1\\fswiss Tahoma;}\n" \
-                                       "}")
+                                       '}')
   end
 end

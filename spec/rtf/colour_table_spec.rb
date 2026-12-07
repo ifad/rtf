@@ -50,44 +50,44 @@ RSpec.describe RTF::ColourTable do
 
     flags = [false, false, false, false, false]
     tables[2].each do |colour|
-      flags[@colours.index(colour)] = true if @colours.index(colour) != nil
+      flags[@colours.index(colour)] = true unless @colours.index(colour).nil?
     end
     expect(flags.index(false)).to be_nil
 
     expect(tables[0].to_s(2)).to eq("  Colour Table (2 colours)\n     " \
                                     "Colour (0/0/0)\n     " \
-                                    "Colour (100/100/100)")
+                                    'Colour (100/100/100)')
     expect(tables[1].to_s(4)).to eq("    Colour Table (2 colours)\n       " \
                                     "Colour (0/0/0)\n       " \
-                                    "Colour (150/150/150)")
+                                    'Colour (150/150/150)')
     expect(tables[2].to_s(-6)).to eq("Colour Table (5 colours)\n   " \
                                      "Colour (0/0/0)\n   " \
                                      "Colour (100/100/100)\n   " \
                                      "Colour (150/150/150)\n   " \
                                      "Colour (200/200/200)\n   " \
-                                     "Colour (250/250/250)")
+                                     'Colour (250/250/250)')
     expect(tables[3].to_s).to eq("Colour Table (2 colours)\n   " \
                                  "Colour (0/0/0)\n   " \
-                                 "Colour (100/100/100)")
+                                 'Colour (100/100/100)')
 
     expect(tables[0].to_rtf(3)).to eq("   {\\colortbl\n   ;\n   " \
                                       "\\red0\\green0\\blue0;\n   " \
                                       "\\red100\\green100\\blue100;\n   " \
-                                      "}")
+                                      '}')
     expect(tables[1].to_rtf(6)).to eq("      {\\colortbl\n      ;\n      " \
                                       "\\red0\\green0\\blue0;\n      " \
                                       "\\red150\\green150\\blue150;\n      " \
-                                      "}")
+                                      '}')
     expect(tables[2].to_rtf(-9)).to eq("{\\colortbl\n;\n" \
                                        "\\red0\\green0\\blue0;\n" \
                                        "\\red100\\green100\\blue100;\n" \
                                        "\\red150\\green150\\blue150;\n" \
                                        "\\red200\\green200\\blue200;\n" \
                                        "\\red250\\green250\\blue250;\n" \
-                                       "}")
+                                       '}')
     expect(tables[3].to_rtf).to eq("{\\colortbl\n;\n" \
                                    "\\red0\\green0\\blue0;\n" \
                                    "\\red100\\green100\\blue100;\n" \
-                                   "}")
+                                   '}')
   end
 end

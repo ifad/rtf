@@ -177,13 +177,13 @@ RSpec.describe RTF::CommandNode do
     expect(root[0].class).to eq(RTF::TextNode)
     expect(root[0].text).to eq('A block of text.')
 
-    root << " More text."
+    root << ' More text.'
     expect(root.size).to eq(1)
     expect(root[0].class).to eq(RTF::TextNode)
     expect(root[0].text).to eq('A block of text. More text.')
 
     root.paragraph
-    root << "A new node."
+    root << 'A new node.'
     expect(root.size).to eq(3)
     expect(root[0].class).to eq(RTF::TextNode)
     expect(root[-1].class).to eq(RTF::TextNode)

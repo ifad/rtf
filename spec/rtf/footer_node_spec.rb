@@ -22,7 +22,7 @@ RSpec.describe RTF::FooterNode do
   it 'test_exceptions' do
     footer = RTF::FooterNode.new(@document)
     expect do
-      footer.footnote("La la la.")
+      footer.footnote('La la la.')
     end.to raise_error(RTF::RTFError)
   end
 end

@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-$LOAD_PATH.unshift(File.dirname(__FILE__) + "/../lib/")
+$LOAD_PATH.unshift(File.dirname(__FILE__) + '/../lib/')
 
 require 'rtf'
 
@@ -45,7 +45,7 @@ document.paragraph(styles['PS_INDENTED']) do |p1|
     File.open('example03.rb') do |file|
       file.each_line do |line|
         p2.line_break
-        p2 << "#{n > 9 ? '' : ' '}#{n}   #{line.chomp}"
+        p2 << "#{' ' unless n > 9}#{n}   #{line.chomp}"
         n += 1
       end
     end
@@ -60,9 +60,9 @@ document.paragraph(styles['PS_TITLE']) do |p1|
 end
 
 document.paragraph(styles['PS_NORMAL']) do |p1|
-  p1 << "This example shows the creation of a new document and the "
-  p1 << "of textual content to it. The example also provides examples "
-  p1 << "of using block scope to delimit style scope (lines 40-51)."
+  p1 << 'This example shows the creation of a new document and the '
+  p1 << 'of textual content to it. The example also provides examples '
+  p1 << 'of using block scope to delimit style scope (lines 40-51).'
 end
 
-File.open('example03.rtf', 'w') { |file| file.write(document.to_rtf) }
+File.write('example03.rtf', document.to_rtf)

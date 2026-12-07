@@ -5,8 +5,9 @@ RSpec.describe RTF::ImageNode do
   before do
     @document = RTF::Document.new(RTF::Font.new(RTF::Font::ROMAN, 'Arial'))
   end
+
   it 'test_basics' do
-    image = RTF::ImageNode.new(@document, fixture_file_path("bitmap1.bmp"), 1)
+    image = RTF::ImageNode.new(@document, fixture_file_path('bitmap1.bmp'), 1)
 
     expect(image.width).to eq(20)
     expect(image.height).to eq(20)
@@ -19,7 +20,7 @@ RSpec.describe RTF::ImageNode do
   end
 
   it 'test_mutators' do
-    image = RTF::ImageNode.new(@document, fixture_file_path("jpeg2.jpg"), 1)
+    image = RTF::ImageNode.new(@document, fixture_file_path('jpeg2.jpg'), 1)
 
     image.x_scaling = 75
     expect(image.x_scaling).to eq(75)
@@ -73,8 +74,8 @@ RSpec.describe RTF::ImageNode do
     image.bottom_crop = 25
     rtf               = image.to_rtf
 
-    expect(rtf).to eq("{\\*\\shppict{\\pict\\picscalex100\\picscaley75" \
-                      "\\piccropl20\\piccropr15\\piccropt10\\piccropb25" \
+    expect(rtf).to eq('{\\*\\shppict{\\pict\\picscalex100\\picscaley75' \
+                      '\\piccropl20\\piccropr15\\piccropt10\\piccropb25' \
                       "\\picw20\\pich20\\bliptag1\\pngblip\n" \
                       "89504e470d0a1a0a0000000d494844520000001400000014080200000002eb8a5a00000001735247\n" \
                       "4200aece1ce90000000467414d410000b18f0bfc6105000000206348524d00007a26000080840000\n" \
@@ -103,7 +104,7 @@ RSpec.describe RTF::ImageNode do
                       "d95cfbd1887d0eccc34870aa504b54ee6cac6e6e545b44de765eae34a8d30c4361f25cc6bb6280aa\n" \
                       "754595aec5d59f5d7ed9323e04a6c162ea6fd77f6f891a152c025150cd5af54aaddc19d2e0535767\n" \
                       "2dfd8b98f48d19ff2e99bcca70c9d02ee81acdfa3020a1bbbf87ce28a0ea9a153991e0fa3463343b\n" \
-                      "830a9b05ce029fb5e3538004d3ee4ed04fe47f31ae584cdee40aed0000000049454e44ae426082" \
+                      '830a9b05ce029fb5e3538004d3ee4ed04fe47f31ae584cdee40aed0000000049454e44ae426082' \
                       "\n}}")
   end
 

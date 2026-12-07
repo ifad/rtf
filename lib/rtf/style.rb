@@ -20,7 +20,7 @@ module RTF
     #            fonts are used.
     # colours::  A reference to the document colour table. May be nil if no
     #            colours are used.
-    def prefix(fonts, colours)
+    def prefix(_fonts, _colours)
       nil
     end
 
@@ -33,7 +33,7 @@ module RTF
     #            fonts are used.
     # colours::  A reference to the document colour table. May be nil if no
     #            colours are used.
-    def suffix(fonts, colours)
+    def suffix(_fonts, _colours)
       nil
     end
 
@@ -65,14 +65,9 @@ module RTF
   # This class represents a character style for an RTF document.
   class CharacterStyle < Style
     # Attribute accessor.
-    attr_reader :bold, :italic, :underline, :superscript, :capitalise,
-                :strike, :subscript, :hidden, :foreground, :background,
-                :flow, :font, :font_size
+    attr_accessor :bold, :italic, :underline, :superscript, :capitalise, :strike, :subscript, :hidden, :foreground, :background, :flow, :font, :font_size
 
     # Attribute mutator.
-    attr_writer :bold, :italic, :underline, :superscript, :capitalise,
-                :strike, :subscript, :hidden, :foreground, :background,
-                :flow, :font, :font_size
 
     # This is the constructor for the CharacterStyle class.
     #
@@ -120,17 +115,17 @@ module RTF
       text << '\strike' if @strike
       text << '\sub' if @subscript
       text << '\v' if @hidden
-      text << "\\cf#{colours.index(@foreground)}" if @foreground != nil
-      text << "\\cb#{colours.index(@background)}" if @background != nil
-      text << "\\f#{fonts.index(@font)}" if @font != nil
-      text << "\\fs#{@font_size.to_i}" if @font_size != nil
+      text << "\\cf#{colours.index(@foreground)}" unless @foreground.nil?
+      text << "\\cb#{colours.index(@background)}" unless @background.nil?
+      text << "\\f#{fonts.index(@font)}" unless @font.nil?
+      text << "\\fs#{@font_size.to_i}" unless @font_size.nil?
       text << '\rtlch' if @flow == RIGHT_TO_LEFT
 
       text.string.length > 0 ? text.string : nil
     end
 
-    alias :capitalize :capitalise
-    alias :capitalize= :capitalise=
+    alias capitalize capitalise
+    alias capitalize= capitalise=
   end # End of the CharacterStyle class.
 
   # This class represents a styling for a paragraph within an RTF document.
@@ -151,14 +146,9 @@ module RTF
     FULL_JUSTIFY                     = :qj
 
     # Attribute accessor.
-    attr_reader :justification, :left_indent, :right_indent,
-                :first_line_indent, :space_before, :space_after,
-                :line_spacing, :flow
+    attr_accessor :justification, :left_indent, :right_indent, :first_line_indent, :space_before, :space_after, :line_spacing, :flow
 
     # Attribute mutator.
-    attr_writer :justification, :left_indent, :right_indent,
-                :first_line_indent, :space_before, :space_after,
-                :line_spacing, :flow
 
     # This is a constructor for the ParagraphStyle class.
     #
@@ -166,14 +156,14 @@ module RTF
     # base::  A reference to base object that the new style will inherit its
     #         initial properties from. Defaults to nil.
     def initialize(base = nil)
-      @justification = base == nil ? LEFT_JUSTIFY : base.justification
-      @left_indent       = base == nil ? nil : base.left_indent
-      @right_indent      = base == nil ? nil : base.right_indent
-      @first_line_indent = base == nil ? nil : base.first_line_indent
-      @space_before      = base == nil ? nil : base.space_before
-      @space_after       = base == nil ? nil : base.space_after
-      @line_spacing      = base == nil ? nil : base.line_spacing
-      @flow              = base == nil ? LEFT_TO_RIGHT : base.flow
+      @justification = base.nil? ? LEFT_JUSTIFY : base.justification
+      @left_indent       = base.nil? ? nil : base.left_indent
+      @right_indent      = base.nil? ? nil : base.right_indent
+      @first_line_indent = base.nil? ? nil : base.first_line_indent
+      @space_before      = base.nil? ? nil : base.space_before
+      @space_after       = base.nil? ? nil : base.space_after
+      @line_spacing      = base.nil? ? nil : base.line_spacing
+      @flow              = base.nil? ? LEFT_TO_RIGHT : base.flow
     end
 
     # This method overrides the is_paragraph_style? method inherited from the
@@ -190,16 +180,16 @@ module RTF
     #            style (may be nil if no fonts used).
     # colours::  A reference to a ColourTable containing any colours used by
     #            the style (may be nil if no colours used).
-    def prefix(fonts, colours)
+    def prefix(_fonts, _colours)
       text = StringIO.new
 
       text << "\\#{@justification.id2name}"
-      text << "\\li#{@left_indent}" if @left_indent != nil
-      text << "\\ri#{@right_indent}" if @right_indent != nil
-      text << "\\fi#{@first_line_indent}" if @first_line_indent != nil
-      text << "\\sb#{@space_before}" if @space_before != nil
-      text << "\\sa#{@space_after}" if @space_after != nil
-      text << "\\sl#{@line_spacing}" if @line_spacing != nil
+      text << "\\li#{@left_indent}" unless @left_indent.nil?
+      text << "\\ri#{@right_indent}" unless @right_indent.nil?
+      text << "\\fi#{@first_line_indent}" unless @first_line_indent.nil?
+      text << "\\sb#{@space_before}" unless @space_before.nil?
+      text << "\\sa#{@space_after}" unless @space_after.nil?
+      text << "\\sl#{@line_spacing}" unless @line_spacing.nil?
       text << '\rtlpar' if @flow == RIGHT_TO_LEFT
 
       text.string.length > 0 ? text.string : nil
@@ -228,12 +218,9 @@ module RTF
     DEFAULT_BOTTOM_MARGIN                      = 1440
 
     # Attribute accessor.
-    attr_reader :paper, :left_margin, :right_margin, :top_margin,
-                :bottom_margin, :gutter, :orientation
+    attr_accessor :paper, :left_margin, :right_margin, :top_margin, :bottom_margin, :gutter, :orientation
 
     # Attribute mutator.
-    attr_writer :paper, :left_margin, :right_margin, :top_margin,
-                :bottom_margin, :gutter, :orientation
 
     # This is a constructor for the DocumentStyle class. This creates a
     # document style with a default paper setting of A4 and portrait
@@ -259,21 +246,21 @@ module RTF
     #
     # ==== Parameters
     # document::  A reference to the document using the style.
-    def prefix(fonts = nil, colours = nil)
+    def prefix(_fonts = nil, _colours = nil)
       text = StringIO.new
 
       if orientation == LANDSCAPE
-        text << "\\paperw#{@paper.height}" if @paper != nil
-        text << "\\paperh#{@paper.width}" if @paper != nil
+        text << "\\paperw#{@paper.height}" unless @paper.nil?
+        text << "\\paperh#{@paper.width}" unless @paper.nil?
       else
-        text << "\\paperw#{@paper.width}" if @paper != nil
-        text << "\\paperh#{@paper.height}" if @paper != nil
+        text << "\\paperw#{@paper.width}" unless @paper.nil?
+        text << "\\paperh#{@paper.height}" unless @paper.nil?
       end
-      text << "\\margl#{@left_margin}" if @left_margin != nil
-      text << "\\margr#{@right_margin}" if @right_margin != nil
-      text << "\\margt#{@top_margin}" if @top_margin != nil
-      text << "\\margb#{@bottom_margin}" if @bottom_margin != nil
-      text << "\\gutter#{@gutter}" if @gutter != nil
+      text << "\\margl#{@left_margin}" unless @left_margin.nil?
+      text << "\\margr#{@right_margin}" unless @right_margin.nil?
+      text << "\\margt#{@top_margin}" unless @top_margin.nil?
+      text << "\\margb#{@bottom_margin}" unless @bottom_margin.nil?
+      text << "\\gutter#{@gutter}" unless @gutter.nil?
       text << '\sectd\lndscpsxn' if @orientation == LANDSCAPE
 
       text.string

@@ -50,8 +50,8 @@ RSpec.describe RTF::TableRowNode do
                                  "\\pard\\intbl\n\n\\cell\n" \
                                  "\\pard\\intbl\n\n\\cell\n\\row")
     expect(rows[1].to_rtf).to eq("\\trowd\\tgraph100\n" \
-                                 "\\clbrdrt\\brdrw5\\brdrs\\clbrdrl\\brdrw5\\brdrs" \
-                                 "\\clbrdrb\\brdrw5\\brdrs\\clbrdrr\\brdrw5\\brdrs" \
+                                 '\\clbrdrt\\brdrw5\\brdrs\\clbrdrl\\brdrw5\\brdrs' \
+                                 '\\clbrdrb\\brdrw5\\brdrs\\clbrdrr\\brdrw5\\brdrs' \
                                  "\\cellx134\n\\pard\\intbl\n\n\\cell\n\\row")
   end
 end
