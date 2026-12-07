@@ -116,6 +116,12 @@ RSpec.describe RTF::Information do
                                  "#{to_rtf(date)}\n}")
   end
 
+  it 'raises an RTFError for a creation date it cannot parse' do
+    info = described_class.new
+
+    expect { info.created = 'not a date' }.to raise_error(RTF::RTFError)
+  end
+
   def to_rtf(time)
     text = StringIO.new
     text << "{\\createim\\yr#{time.year}"
