@@ -17,10 +17,10 @@ Gem::Specification.new do |spec|
   spec.files         = Dir.glob('{LICENSE,README.md,lib/**/*.rb}', File::FNM_DOTMATCH)
   spec.require_paths = ['lib']
 
+  # The gem is installed from GitHub only. The .invalid domain never
+  # resolves (RFC 6761), so gem push and rake release cannot publish it.
   spec.metadata = {
-    'bug_tracker_uri' => 'https://github.com/ifad/rtf/issues',
-    'homepage_uri' => 'https://github.com/ifad/rtf',
-    'source_code_uri' => 'https://github.com/ifad/rtf',
+    'allowed_push_host' => 'https://not-published.invalid',
     'rubygems_mfa_required' => 'true'
   }
 
