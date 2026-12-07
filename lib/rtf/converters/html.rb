@@ -86,9 +86,7 @@ module RTF
           when 'a'                      then rtf.link @node[:href], &recurse
           when 'h1', 'h2', 'h3', 'h4'   then rtf.apply(Helpers.style(@node.name), &recurse)
                                              rtf.line_break
-          when 'code' then rtf.font Helpers.font(:monospace), &recurse
-          else
-            # puts "Ignoring #{@node.to_html}"
+          when 'code'                   then rtf.font Helpers.font(:monospace), &recurse
           end
 
           rtf

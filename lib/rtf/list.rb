@@ -80,12 +80,12 @@ module RTF
       end
     end
 
-    def text_format(n = nil)
+    def text_format(number = nil)
       text =
         if bullet?
           "\\uc0\\u#{@codepoint}"
         else
-          "#{n}."
+          "#{number}."
         end
 
       "\t#{text}\t"

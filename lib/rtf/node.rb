@@ -1328,7 +1328,7 @@ module RTF
       text << "\\#{@type.id2name}\n"
       @source.each_byte { |byte| @read << byte } if @source.eof? == false
       @read.each do |byte|
-        text << ('%02x' % byte)
+        text << format('%02x', byte)
         count += 1
         if count == 40
           text << "\n"
