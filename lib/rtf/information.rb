@@ -93,10 +93,10 @@ module RTF
       text = StringIO.new
 
       text << "#{prefix}{\\info"
-      text << "\n#{prefix}{\\title #{@title}}" unless @title.nil?
-      text << "\n#{prefix}{\\author #{@author}}" unless @author.nil?
-      text << "\n#{prefix}{\\company #{@company}}" unless @company.nil?
-      text << "\n#{prefix}{\\doccomm #{@comments}}" unless @comments.nil?
+      text << "\n#{prefix}{\\title #{TextNode.escape(@title)}}" unless @title.nil?
+      text << "\n#{prefix}{\\author #{TextNode.escape(@author)}}" unless @author.nil?
+      text << "\n#{prefix}{\\company #{TextNode.escape(@company)}}" unless @company.nil?
+      text << "\n#{prefix}{\\doccomm #{TextNode.escape(@comments)}}" unless @comments.nil?
       text << "\n#{prefix}{\\createim\\yr#{@created.year}"
       text << "\\mo#{@created.month}\\dy#{@created.day}"
       text << "\\hr#{@created.hour}\\min#{@created.min}}"

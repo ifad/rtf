@@ -116,6 +116,15 @@ RSpec.describe RTF::Information do
                                  "#{to_rtf(date)}\n}")
   end
 
+  it 'escapes the text as RTF' do
+    info = described_class.new('Côte d’Ivoire', 'C:\temp', '{Acme}', '\par')
+
+    expect(info.to_rtf).to start_with("{\\info\n{\\title C\\u244\\'3fte d\\u8217\\'3fIvoire}\n" \
+                                      "{\\author C:\\\\temp}\n" \
+                                      "{\\company \\{Acme\\}}\n" \
+                                      "{\\doccomm \\\\par}\n")
+  end
+
   it 'raises an RTFError for a creation date it cannot parse' do
     info = described_class.new
 
