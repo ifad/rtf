@@ -62,6 +62,10 @@ module RTF
         @created = Time.local(datetime[0], datetime[1], datetime[2],
                               datetime[3], datetime[4], datetime[5])
       end
+    # Date._parse rejects strings over 128 characters and Time.local a
+    # month or a day out of range.
+    rescue ArgumentError
+      RTFError.fire('Invalid document creation date/time information specified.')
     end
 
     # This method creates a textual description for an Information object.

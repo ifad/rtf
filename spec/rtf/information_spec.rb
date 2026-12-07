@@ -129,6 +129,8 @@ RSpec.describe RTF::Information do
     info = described_class.new
 
     expect { info.created = 'not a date' }.to raise_error(RTF::RTFError)
+    expect { info.created = '2024-13-01' }.to raise_error(RTF::RTFError)
+    expect { info.created = "#{'1' * 129} 2024-01-01" }.to raise_error(RTF::RTFError)
   end
 
   def to_rtf(time)
