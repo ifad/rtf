@@ -1,0 +1,5 @@
+[codespell]
+# vendor holds the gems that ruby/setup-ruby installs in CI.
+skip = .git,coverage,vendor
+# RTF control words: \pard, \pich and \headerr.
+ignore-words-list = pard,pich,headerr

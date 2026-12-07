@@ -24,3 +24,11 @@ jobs:
         bundler-cache: true
     - name: RuboCop
       run: bundle exec rubocop -f github
+    - name: Set up Python
+      uses: actions/setup-python@v7.1.0
+      with:
+        python-version: '3.11'
+    - name: codespell
+      run: |
+        pip install codespell==2.2.6
+        codespell
