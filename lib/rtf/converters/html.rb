@@ -83,7 +83,7 @@ module RTF
           when 'b', 'strong'            then rtf.bold(&recurse)
           when 'i', 'em', 'cite'        then rtf.italic(&recurse)
           when 'u'                      then rtf.underline(&recurse)
-          when 'blockquote', 'p', 'div' then rtf.paragraph(&recurse)
+          when 'blockquote', 'p', 'div' then paragraph(rtf)
           when 'span'                   then recurse.call(rtf)
           when 'sup'                    then rtf.subscript(&recurse)
           when 'sub'                    then rtf.superscript(&recurse)
@@ -104,6 +104,16 @@ module RTF
         end
 
         private
+
+        # As Tidy did, drop empty paragraphs and render a div that only wraps
+        # another div as that div, so that neither adds an empty paragraph.
+        def paragraph(rtf)
+          content = @node.children.reject(&:blank?)
+          return if @node.name == 'p' && content.empty?
+          return recurse.call(rtf) if @node.name == 'div' && content.map(&:name) == ['div']
+
+          rtf.paragraph(&recurse)
+        end
 
         # Newlines become spaces, and spaces are kept between inline content
         # but dropped where the text starts or ends a block.
