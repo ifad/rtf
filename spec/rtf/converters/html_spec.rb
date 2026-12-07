@@ -43,6 +43,20 @@ RSpec.describe RTF::Converters::HTML do
       expect(body('<p>one<br>two</p>')).to eq("{\\pard\none\n{\\line}\ntwo\n\\par}")
     end
 
+    it 'drops empty paragraphs' do
+      expect(body("<p>a</p><p></p><p> \n</p><p>b</p>")).to eq("{\\pard\na\n\\par}\n{\\pard\nb\n\\par}")
+    end
+
+    it 'keeps paragraphs holding a non-breaking space' do
+      expect(body('<p>&nbsp;</p>')).to eq("{\\pard\n\\u160\\'3f\n\\par}")
+    end
+
+    it 'renders a div wrapping a single div as one paragraph' do
+      html = %(<div class="trix-content">\n  <div>Hello<br>world</div>\n</div>)
+
+      expect(body(html)).to eq("\n{\\pard\nHello\n{\\line}\nworld\n\\par}\n")
+    end
+
     it 'skips unsupported elements together with their content' do
       expect(body('<script>alert(1)</script><p>text</p>')).to eq("{\\pard\ntext\n\\par}")
     end
