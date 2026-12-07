@@ -78,7 +78,7 @@ module RTF
       text << "\n#{prefix}   Author:   #{@author}" unless @author.nil?
       text << "\n#{prefix}   Company:  #{@company}" unless @company.nil?
       text << "\n#{prefix}   Comments: #{@comments}" unless @comments.nil?
-      text << "\n#{prefix}   Created:  #{@created}" unless @created.nil?
+      text << "\n#{prefix}   Created:  #{@created}"
 
       text.string
     end
@@ -97,11 +97,9 @@ module RTF
       text << "\n#{prefix}{\\author #{@author}}" unless @author.nil?
       text << "\n#{prefix}{\\company #{@company}}" unless @company.nil?
       text << "\n#{prefix}{\\doccomm #{@comments}}" unless @comments.nil?
-      unless @created.nil?
-        text << "\n#{prefix}{\\createim\\yr#{@created.year}"
-        text << "\\mo#{@created.month}\\dy#{@created.day}"
-        text << "\\hr#{@created.hour}\\min#{@created.min}}"
-      end
+      text << "\n#{prefix}{\\createim\\yr#{@created.year}"
+      text << "\\mo#{@created.month}\\dy#{@created.day}"
+      text << "\\hr#{@created.hour}\\min#{@created.min}}"
       text << "\n#{prefix}}"
 
       text.string

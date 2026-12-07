@@ -149,7 +149,7 @@ module RTF
     # node::  A reference to the Node object to be added.
     def store(node)
       unless node.nil?
-        @children.push(node) if @children.include?(Node) == false
+        @children.push(node)
         node.parent = self if node.parent != self
       end
       node
@@ -1288,7 +1288,7 @@ module RTF
       text << "\\piccropb#{@bottom_crop}" unless @bottom_crop.nil?
       text << "\\picw#{@width}\\pich#{@height}\\bliptag#{@id}"
       text << "\\#{@type.id2name}\n"
-      @source.each_byte { |byte| @read << byte } if @source.eof? == false
+      read_source
       @read.each do |byte|
         text << format('%02x', byte)
         count += 1
@@ -1351,13 +1351,10 @@ module RTF
           done = yield @read[-1]
         end
       elsif !size.nil?
-        if size.positive?
-          total = 0
-          while @source.eof? == false && total < size
-
-            @read << @source.getbyte
-            total += 1
-          end
+        total = 0
+        while @source.eof? == false && total < size
+          @read << @source.getbyte
+          total += 1
         end
       else
         @source.each_byte { |byte| @read << byte }
@@ -1393,7 +1390,7 @@ module RTF
         # Read in the data to contain the width and height.
         read_source(16)
         dimensions = @read[-8, 8].pack('C8').unpack('N2')
-      when BITMAP
+      else # BITMAP
         # Read in the data to contain the width and height.
         read_source(18)
         dimensions = [to_integer(@read[-8, 4]), to_integer(@read[-4, 4])]
@@ -1744,7 +1741,7 @@ module RTF
         text << "\n#{@footers[1].to_rtf}" unless @footers[1].nil?
         text << "\n#{@footers[0].to_rtf}" if @footers[1].nil? || @footers[2].nil?
       end
-      text << "\n#{@style.prefix(self)}" unless @style.nil?
+      text << "\n#{@style.prefix(self)}"
       each { |entry| text << "\n#{entry.to_rtf}" }
       text << "\n}"
 
