@@ -159,7 +159,8 @@ The converter supports these elements:
 * `p`, `div`, `blockquote` and `center` as paragraphs, and `br` as a line
   break;
 * `h1` to `h4` as bold text of decreasing size;
-* `b` and `strong`, `i`, `em` and `cite`, `u`, `sup`, `sub` and `code`;
+* `b` and `strong`, `i`, `em` and `cite`, `u`, `del`, `s` and `strike`, `sup`,
+  `sub` and `code`;
 * `a` as a hyperlink;
 * `ul` and `ol` lists with their `li` items, `dir` and `menu` as `ul`, and an
   `li` outside a list as a bulleted list. RTF has nine list levels: lists

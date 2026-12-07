@@ -106,6 +106,11 @@ RSpec.describe RTF::Converters::HTML do
       expect(body('<u>u</u>')).to eq("{\\ul\nu\n}")
     end
 
+    it 'renders del, s and strike as struck through' do
+      expect(body('<del>d</del><s>s</s><strike>t</strike>'))
+        .to eq("{\\strike\nd\n}\n{\\strike\ns\n}\n{\\strike\nt\n}")
+    end
+
     it 'renders sup as superscript and sub as subscript' do
       expect(body('<p>x<sup>2</sup> H<sub>2</sub>O</p>'))
         .to eq("{\\pard\nx\n{\\super\n2\n}\n H\n{\\sub\n2\n}\nO\n\\par}")
