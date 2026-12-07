@@ -156,13 +156,14 @@ document.paragraph << 'Converted from HTML.'
 
 The converter supports these elements:
 
-* `p`, `div` and `blockquote` as paragraphs, and `br` as a line break;
+* `p`, `div`, `blockquote` and `center` as paragraphs, and `br` as a line
+  break;
 * `h1` to `h4` as bold text of decreasing size;
 * `b` and `strong`, `i`, `em` and `cite`, `u`, `sup`, `sub` and `code`;
 * `a` as a hyperlink;
-* `ul` and `ol` lists with their `li` items, and an `li` outside a list as a
-  bulleted list. RTF has nine list levels: lists nested deeper stay at the
-  ninth.
+* `ul` and `ol` lists with their `li` items, `dir` and `menu` as `ul`, and an
+  `li` outside a list as a bulleted list. RTF has nine list levels: lists
+  nested deeper stay at the ninth.
 
 It renders every other element, such as `span`, `font`, `h5` or a table cell,
 as its text inside the surrounding text: it does not start a new line. It
