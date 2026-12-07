@@ -1186,12 +1186,6 @@ module RTF
     # A definition for an image type constant.
     BITMAP                                     = :dibitmap0
 
-    # A definition for an architecture endian constant.
-    LITTLE_ENDIAN                              = :little
-
-    # A definition for an architecture endian constant.
-    BIG_ENDIAN                                 = :big
-
     # Attribute accessor.
     attr_accessor :x_scaling, :y_scaling, :top_crop, :right_crop, :bottom_crop, :left_crop
     attr_reader :width, :height
@@ -1264,7 +1258,7 @@ module RTF
         else
           # Check if its a bitmap.
           if @read[0, 2] == [66, 77]
-            size = to_integer(@read[2, 4])
+            size = @read[2, 4].pack('C4').unpack1('V')
             type = BITMAP if size == File.size(file.path)
           end
         end
@@ -1301,36 +1295,6 @@ module RTF
       text << "\n}}"
 
       text.string
-    end
-
-    # This method is used to determine the underlying endianness of a
-    # platform.
-    def get_endian
-      [0, 125].pack('c2').unpack('s') == [125] ? BIG_ENDIAN : LITTLE_ENDIAN
-    end
-
-    # This method converts an array to an integer. The array must be either
-    # two or four bytes in length.
-    #
-    # ==== Parameters
-    # array::    A reference to the array containing the data to be converted.
-    # signed::   A boolean to indicate whether the value is signed. Defaults
-    #            to false.
-    def to_integer(array, signed = false)
-      from = nil
-      to   = nil
-      data = []
-
-      if array.size == 2
-        data.concat(get_endian == BIG_ENDIAN ? array.reverse : array)
-        from = 'C2'
-        to   = signed ? 's' : 'S'
-      else
-        data.concat(get_endian == BIG_ENDIAN ? array[0, 4].reverse : array)
-        from = 'C4'
-        to   = signed ? 'l' : 'L'
-      end
-      data.pack(from).unpack1(to)
     end
 
     # This method loads the data for an image from its source. The method
@@ -1393,14 +1357,13 @@ module RTF
       else # BITMAP
         # Read in the data to contain the width and height.
         read_source(18)
-        dimensions = [to_integer(@read[-8, 4]), to_integer(@read[-4, 4])]
+        dimensions = @read[-8, 8].pack('C8').unpack('V2')
       end
 
       dimensions
     end
 
-    private :read_source, :get_file_type, :to_integer, :get_endian,
-            :get_dimensions
+    private :read_source, :get_file_type, :get_dimensions
   end
 
   # This class represents an RTF document. In actuality it is just a
