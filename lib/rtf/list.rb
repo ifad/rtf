@@ -9,14 +9,14 @@ module RTF
       @templates.last
     end
 
-    def to_rtf(indent=0)
+    def to_rtf(indent = 0)
       return '' if @templates.empty?
 
       prefix = indent > 0 ? ' ' * indent : ''
 
       # List table
       text = "#{prefix}{\\*\\listtable"
-      @templates.each {|tpl| text << tpl.to_rtf}
+      @templates.each { |tpl| text << tpl.to_rtf }
       text << "}"
 
       # List override table, a Cargo Cult.
@@ -28,14 +28,14 @@ module RTF
     end
 
     protected
-      def next_template_id
-        @templates.size + 1
-      end
 
+    def next_template_id
+      @templates.size + 1
+    end
   end
 
   class ListMarker
-    def initialize(name, codepoint=nil)
+    def initialize(name, codepoint = nil)
       @name      = name
       @codepoint = codepoint
     end
@@ -78,8 +78,8 @@ module RTF
       end
     end
 
-    def text_format(n=nil)
-      text = 
+    def text_format(n = nil)
+      text =
         if bullet?
           "\\uc0\\u#@codepoint"
         else
@@ -94,9 +94,9 @@ module RTF
     attr_reader :id
 
     Markers = {
-      :disc    => ListMarker.new('disc',    0x2022),
-      :hyphen  => ListMarker.new('hyphen',  0x2043),
-      :decimal => ListMarker.new('decimal'        )
+      :disc => ListMarker.new('disc', 0x2022),
+      :hyphen => ListMarker.new('hyphen', 0x2043),
+      :decimal => ListMarker.new('decimal')
     }
 
     def initialize(id)
@@ -105,7 +105,7 @@ module RTF
     end
 
     def level_for(level, kind = :bullets)
-      @levels[level-1] ||= begin
+      @levels[level - 1] ||= begin
         # Only disc for now: we'll add support
         # for more customization options later
         marker = Markers[kind == :bullets ? :disc : :decimal]
@@ -113,11 +113,11 @@ module RTF
       end
     end
 
-    def to_rtf(indent=0)
+    def to_rtf(indent = 0)
       prefix = indent > 0 ? ' ' * indent : ''
 
       text = "#{prefix}{\\list\\listtemplate#{id}\\listhybrid"
-      @levels.each {|lvl| text << lvl.to_rtf}
+      @levels.each { |lvl| text << lvl.to_rtf }
       text << "{\\listname;}\\listid#{id}}\n"
 
       text
@@ -146,7 +146,7 @@ module RTF
         RTFError.fire("Invalid list level: #{level}")
       end
 
-      @template = template 
+      @template = template
       @level    = level
       @marker   = marker
     end
@@ -168,8 +168,8 @@ module RTF
           # generated output: they already made sure that it
           # would look good on every RTF editor :-p
           #
-          a,  = tabs.shift(3)
-          a,b = a + 720, a + 1220 
+          a, = tabs.shift(3)
+          a, b = a + 720, a + 1220
           tabs.shift while tabs.first < b
           tabs.unshift a, b
         end
@@ -186,11 +186,11 @@ module RTF
       @indent ||= level * 720
     end
 
-    def to_rtf(indent=0)
+    def to_rtf(indent = 0)
       prefix = indent > 0 ? ' ' * indent : ''
 
-      text  = "#{prefix}{\\listlevel\\levelstartat1"
-      
+      text = "#{prefix}{\\listlevel\\levelstartat1"
+
       # Marker type. The first declaration is for Backward Compatibility (BC).
       nfc  = @marker.number_type
       text << "\\levelnfc#{nfc}\\levelnfcn#{nfc}"
@@ -214,6 +214,5 @@ module RTF
       # The actual spacing
       text << "\\fi-360\\li#{self.indent}\\lin#{self.indent}}\n"
     end
-
   end
 end
