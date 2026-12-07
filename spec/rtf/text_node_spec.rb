@@ -34,13 +34,19 @@ RSpec.describe RTF::TextNode do
     expect(nodes[0].to_rtf).to eq('This is the altered text for node 1.')
     expect(nodes[1].to_rtf).to eq('Node 2 - La la la')
     expect(nodes[2].to_rtf).to eq('')
-    expect(nodes[3].to_rtf).to eq('\{\\\}')
+    expect(nodes[3].to_rtf).to eq('\{\\\\\}')
   end
 
   it 'requires a parent' do
     expect do
       described_class.new(nil)
     end.to raise_error(RTF::RTFError)
+  end
+
+  it 'escapes backslashes and braces' do
+    text = described_class.new(node, 'C:\temp {x} \par')
+
+    expect(text.to_rtf).to eq('C:\\\\temp \{x\} \\\\par')
   end
 
   it 'encodes non-ASCII characters as Unicode escapes' do

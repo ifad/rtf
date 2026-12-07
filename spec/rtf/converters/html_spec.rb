@@ -109,6 +109,10 @@ RSpec.describe RTF::Converters::HTML do
         .to eq("{\\pard\n\\u8217\\'3f \\u8220\\'3f \\u8221\\'3f \\u8211\\'3f \\u8212\\'3f\n\\par}")
     end
 
+    it 'escapes backslashes and braces' do
+      expect(body('<p>C:\temp {x}</p>')).to eq("{\\pard\nC:\\\\temp \\{x\\}\n\\par}")
+    end
+
     it 'keeps non-breaking spaces' do
       expect(body('<p>10&nbsp;000</p>')).to eq("{\\pard\n10\\u160\\'3f000\n\\par}")
     end
