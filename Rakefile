@@ -4,11 +4,10 @@
 require 'bundler/setup'
 require 'bundler/gem_tasks'
 
-# Test::Unit
-require 'rake/testtask'
-Rake::TestTask.new(:test) do |t|
-  t.libs << 'test'
-  t.pattern = 'test/**/*_test.rb'
-end
+# RSpec
+require 'rspec/core/rake_task'
+RSpec::Core::RakeTask.new
 
-task default: :test
+task default: :spec
+
+# Thanks for reading.
