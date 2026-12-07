@@ -1,5 +1,5 @@
 #!/usr/bin/env ruby
-$LOAD_PATH.unshift(File.dirname(__FILE__)+"/../lib/")
+$LOAD_PATH.unshift(File.dirname(__FILE__) + "/../lib/")
 
 require 'rtf'
 
@@ -7,7 +7,7 @@ include RTF
 
 colours = [Colour.new(0, 0, 0),
            Colour.new(255, 255, 255)]
-           
+
 # Create the used styles.
 styles                           = {}
 styles['EMPHASISED']             = CharacterStyle.new
@@ -19,12 +19,12 @@ styles['NORMAL'].space_after     = 300
 document = Document.new(Font.new(Font::ROMAN, 'Arial'))
 
 document.paragraph(styles['NORMAL']) do |p|
-   p << 'This document is a simple programmatically generated file that is '
-   p << 'used to demonstrate table generation. A table containing 3 rows '
-   p << 'and three columns should be displayed below this text.'
+  p << 'This document is a simple programmatically generated file that is '
+  p << 'used to demonstrate table generation. A table containing 3 rows '
+  p << 'and three columns should be displayed below this text.'
 end
 
-table    = document.table(3, 3, 2000, 4000, 2000)
+table = document.table(3, 3, 2000, 4000, 2000)
 table.border_width = 5
 table[0][0] << 'Cell 0,0'
 table[0][1].top_border_width = 10
@@ -41,5 +41,5 @@ table[2][1] << 'Cell 2,1'
 table[2][2] << 'Cell 2,2'
 
 File.open('example02.rtf', 'w') do |file|
-   file.write(document.to_rtf)
+  file.write(document.to_rtf)
 end

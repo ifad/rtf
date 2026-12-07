@@ -2,7 +2,6 @@ require 'nokogiri'
 
 module RTF::Converters
   class HTML
-
     def initialize(html)
       @html = Nokogiri::HTML::Document.parse(html)
     end
@@ -25,9 +24,9 @@ module RTF::Converters
 
       def font(key)
         RTF::Font.new(*case key
-          when :default   then [RTF::Font::ROMAN,  'Times New Roman']
-          when :monospace then [RTF::Font::MODERN, 'Courier New'    ]
-        end)
+                       when :default   then [RTF::Font::ROMAN,  'Times New Roman']
+                       when :monospace then [RTF::Font::MODERN, 'Courier New']
+                       end)
       end
 
       def style(key)
@@ -85,16 +84,15 @@ module RTF::Converters
         when 'h1', 'h2', 'h3', 'h4'   then rtf.apply(Helpers.style(@node.name), &recurse); rtf.line_break
         when 'code'                   then rtf.font Helpers.font(:monospace), &recurse
         else
-          #puts "Ignoring #{@node.to_html}"
+          # puts "Ignoring #{@node.to_html}"
         end
 
         return rtf
       end
 
       def recurse
-        lambda {|rtf| NodeSet.new(@node.children).to_rtf(rtf)}
+        lambda { |rtf| NodeSet.new(@node.children).to_rtf(rtf) }
       end
     end
-
   end
 end

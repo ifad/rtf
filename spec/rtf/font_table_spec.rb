@@ -1,90 +1,89 @@
-
 # RTF::FontTable class unit test class.
 RSpec.describe RTF::FontTable do
-   before do
-      @fonts = []
-      @fonts.push(RTF::Font.new(RTF::Font::MODERN, "Courier New"))
-      @fonts.push(RTF::Font.new(RTF::Font::ROMAN, "Arial"))
-      @fonts.push(RTF::Font.new(RTF::Font::SWISS, "Tahoma"))
-      @fonts.push(RTF::Font.new(RTF::Font::NIL, "La La La"))
-   end
+  before do
+    @fonts = []
+    @fonts.push(RTF::Font.new(RTF::Font::MODERN, "Courier New"))
+    @fonts.push(RTF::Font.new(RTF::Font::ROMAN, "Arial"))
+    @fonts.push(RTF::Font.new(RTF::Font::SWISS, "Tahoma"))
+    @fonts.push(RTF::Font.new(RTF::Font::NIL, "La La La"))
+  end
 
-   it 'test_01' do
-      tables = []
-      tables.push(RTF::FontTable.new)
-      tables.push(RTF::FontTable.new(@fonts[0], @fonts[2]))
-      tables.push(RTF::FontTable.new(*@fonts))
-      tables.push(RTF::FontTable.new(@fonts[0], @fonts[2], @fonts[0]))
+  it 'test_01' do
+    tables = []
+    tables.push(RTF::FontTable.new)
+    tables.push(RTF::FontTable.new(@fonts[0], @fonts[2]))
+    tables.push(RTF::FontTable.new(*@fonts))
+    tables.push(RTF::FontTable.new(@fonts[0], @fonts[2], @fonts[0]))
 
-      expect(tables[0].size).to eq(0)
-      expect(tables[1].size).to eq(2)
-      expect(tables[2].size).to eq(4)
-      expect(tables[3].size).to eq(2)
+    expect(tables[0].size).to eq(0)
+    expect(tables[1].size).to eq(2)
+    expect(tables[2].size).to eq(4)
+    expect(tables[3].size).to eq(2)
 
-      expect(tables[0][2]).to be_nil
-      expect(tables[1][1]).to eq(@fonts[2])
-      expect(tables[2][3]).to eq(@fonts[3])
-      expect(tables[3][2]).to be_nil
+    expect(tables[0][2]).to be_nil
+    expect(tables[1][1]).to eq(@fonts[2])
+    expect(tables[2][3]).to eq(@fonts[3])
+    expect(tables[3][2]).to be_nil
 
-      expect(tables[0].index(@fonts[0])).to be_nil
-      expect(tables[1].index(@fonts[2])).to eq(1)
-      expect(tables[2].index(@fonts[2])).to eq(2)
-      expect(tables[3].index(@fonts[1])).to be_nil
+    expect(tables[0].index(@fonts[0])).to be_nil
+    expect(tables[1].index(@fonts[2])).to eq(1)
+    expect(tables[2].index(@fonts[2])).to eq(2)
+    expect(tables[3].index(@fonts[1])).to be_nil
 
-      tables[0].add(@fonts[0])
-      expect(tables[0].size).to eq(1)
-      expect(tables[0].index(@fonts[0])).to eq(0)
+    tables[0].add(@fonts[0])
+    expect(tables[0].size).to eq(1)
+    expect(tables[0].index(@fonts[0])).to eq(0)
 
-      tables[0] << @fonts[1]
-      expect(tables[0].size).to eq(2)
-      expect(tables[0].index(@fonts[1])).to eq(1)
+    tables[0] << @fonts[1]
+    expect(tables[0].size).to eq(2)
+    expect(tables[0].index(@fonts[1])).to eq(1)
 
-      tables[0].add(@fonts[0])
-      expect(tables[0].size).to eq(2)
-      expect([tables[0][0], tables[0][1]]).to eq([@fonts[0], @fonts[1]])
+    tables[0].add(@fonts[0])
+    expect(tables[0].size).to eq(2)
+    expect([tables[0][0], tables[0][1]]).to eq([@fonts[0], @fonts[1]])
 
-      tables[0] << @fonts[1]
-      expect(tables[0].size).to eq(2)
-      expect([tables[0][0], tables[0][1]]).to eq([@fonts[0], @fonts[1]])
+    tables[0] << @fonts[1]
+    expect(tables[0].size).to eq(2)
+    expect([tables[0][0], tables[0][1]]).to eq([@fonts[0], @fonts[1]])
 
-      flags = [false, false, false, false]
-      tables[2].each do |font|
-         flags[@fonts.index(font)] = true if @fonts.index(font) != nil
-      end
-      expect(flags.index(false)).to be_nil
+    flags = [false, false, false, false]
+    tables[2].each do |font|
+      flags[@fonts.index(font)] = true if @fonts.index(font) != nil
+    end
+    expect(flags.index(false)).to be_nil
 
-      expect(tables[0].to_s).to eq("Font Table (2 fonts)\n"\
-                               "   Family: modern, Name: Courier New\n"\
-                               "   Family: roman, Name: Arial")
-      expect(tables[1].to_s(6)).to eq("      Font Table (2 fonts)\n"\
-                                  "         Family: modern, Name: Courier New\n"\
-                                  "         Family: swiss, Name: Tahoma")
-      expect(tables[2].to_s(3)).to eq("   Font Table (4 fonts)\n"\
-                                  "      Family: modern, Name: Courier New\n"\
-                                  "      Family: roman, Name: Arial\n"\
-                                  "      Family: swiss, Name: Tahoma\n"\
-                                  "      Family: nil, Name: La La La")
-      expect(tables[3].to_s(-10)).to eq("Font Table (2 fonts)\n"\
-                                    "   Family: modern, Name: Courier New\n"\
-                                    "   Family: swiss, Name: Tahoma")
+    expect(tables[0].to_s).to eq("Font Table (2 fonts)\n   " \
+                                 "Family: modern, Name: Courier New\n   " \
+                                 "Family: roman, Name: Arial")
+    expect(tables[1].to_s(6)).to eq("      Font Table (2 fonts)\n         " \
+                                    "Family: modern, Name: Courier New\n         " \
+                                    "Family: swiss, Name: Tahoma")
+    expect(tables[2].to_s(3)).to eq("   Font Table (4 fonts)\n      " \
+                                    "Family: modern, Name: Courier New\n      " \
+                                    "Family: roman, Name: Arial\n      " \
+                                    "Family: swiss, Name: Tahoma\n      " \
+                                    "Family: nil, Name: La La La")
+    expect(tables[3].to_s(-10)).to eq("Font Table (2 fonts)\n   " \
+                                      "Family: modern, Name: Courier New\n   " \
+                                      "Family: swiss, Name: Tahoma")
 
-      expect(tables[0].to_rtf).to eq("{\\fonttbl\n"\
-                                 "{\\f0\\fmodern Courier New;}\n"\
-                                 "{\\f1\\froman Arial;}\n"\
-                                 "}")
-      expect(tables[1].to_rtf(4)).to eq("    {\\fonttbl\n"\
-                                    "    {\\f0\\fmodern Courier New;}\n"\
-                                    "    {\\f1\\fswiss Tahoma;}\n"\
-                                    "    }")
-      expect(tables[2].to_rtf(2)).to eq("  {\\fonttbl\n"\
-                                    "  {\\f0\\fmodern Courier New;}\n"\
-                                    "  {\\f1\\froman Arial;}\n"\
-                                    "  {\\f2\\fswiss Tahoma;}\n"\
-                                    "  {\\f3\\fnil La La La;}\n"\
-                                    "  }")
-      expect(tables[3].to_rtf(-6)).to eq("{\\fonttbl\n"\
-                                     "{\\f0\\fmodern Courier New;}\n"\
-                                     "{\\f1\\fswiss Tahoma;}\n"\
-                                     "}")
-   end
+    expect(tables[0].to_rtf).to eq("{\\fonttbl\n" \
+                                   "{\\f0\\fmodern Courier New;}\n" \
+                                   "{\\f1\\froman Arial;}\n" \
+                                   "}")
+    expect(tables[1].to_rtf(4)).to eq("    {\\fonttbl\n    " \
+                                      "{\\f0\\fmodern Courier New;}\n    " \
+                                      "{\\f1\\fswiss Tahoma;}\n    " \
+                                      "}")
+    expect(tables[2].to_rtf(2)).to eq("  {\\fonttbl\n  " \
+                                      "{\\f0\\fmodern Courier New;}\n  " \
+                                      "{\\f1\\froman Arial;}\n  " \
+                                      "{\\f2\\fswiss Tahoma;}\n  " \
+                                      "{\\f3\\fnil La La La;}\n  " \
+                                      "}")
+    expect(tables[3].to_rtf(-6)).to eq("{\\fonttbl\n" \
+                                       "{\\f0\\fmodern Courier New;}\n" \
+                                       "{\\f1\\fswiss Tahoma;}\n" \
+                                       "}")
+  end
 end
