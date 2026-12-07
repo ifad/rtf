@@ -1,6 +1,7 @@
 #!/usr/bin/env ruby
 
 require 'stringio'
+require 'rtf/version'
 require 'rtf/font'
 require 'rtf/colour'
 require 'rtf/style'
