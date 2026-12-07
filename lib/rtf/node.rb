@@ -111,7 +111,13 @@ module RTF
     # This method generates the RTF equivalent for a TextNode object. This
     # method escapes any special sequences that appear in the text.
     def to_rtf
-      rtf = (@text.nil? ? '' : @text.gsub(/[\\{}]/) { |char| "\\#{char}" })
+      TextNode.escape(@text)
+    end
+
+    # This method escapes the RTF special characters in a String and
+    # encodes its non-ASCII characters as Unicode. A nil gives ''.
+    def self.escape(text)
+      rtf = text.to_s.gsub(/[\\{}]/) { |char| "\\#{char}" }
       # This is from lfarcy / rtf-extensions
       # I don't see the point of coding different 128<n<256 range
 
