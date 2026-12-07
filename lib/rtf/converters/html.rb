@@ -76,11 +76,9 @@ module RTF
 
       class Node # :nodoc:
         # Elements rendered as their own line, so whitespace next to them is
-        # not shown.
-        BLOCKS = %w[blockquote br div h1 h2 h3 h4 li ol p ul].freeze
-
-        # Elements rendered inside the surrounding text.
-        INLINES = %w[a b cite code em i span strong sub sup u].freeze
+        # not shown, and the body, where the text starts and ends. Every other
+        # element is rendered inside the surrounding text.
+        BLOCKS = %w[blockquote body br div h1 h2 h3 h4 li ol p ul].freeze
 
         def initialize(node)
           @node = node
@@ -94,7 +92,6 @@ module RTF
           when 'i', 'em', 'cite'        then rtf.italic(&recurse)
           when 'u'                      then rtf.underline(&recurse)
           when 'blockquote', 'p', 'div' then paragraph(rtf)
-          when 'span'                   then recurse.call(rtf)
           when 'sup'                    then rtf.superscript(&recurse)
           when 'sub'                    then rtf.subscript(&recurse)
           when 'ul'                     then list(rtf, :bullets)
@@ -104,6 +101,9 @@ module RTF
           when 'h1', 'h2', 'h3', 'h4'   then rtf.apply(Helpers.style(@node.name), &recurse)
                                              rtf.line_break
           when 'code'                   then rtf.font Helpers.font(:monospace), &recurse
+          # Such as span, font or td. Only text nodes are rendered, so the
+          # CDATA that libxml2 makes of scripts and styles is left out.
+          else recurse.call(rtf)
           end
 
           rtf
@@ -152,7 +152,7 @@ module RTF
           sibling = node.public_send(direction)
           return BLOCKS.include?(sibling.name) if sibling
 
-          !INLINES.include?(node.parent.name) || block_edge?(node.parent, direction)
+          BLOCKS.include?(node.parent.name) || block_edge?(node.parent, direction)
         end
       end
     end

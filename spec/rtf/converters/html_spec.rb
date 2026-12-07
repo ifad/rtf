@@ -76,8 +76,14 @@ RSpec.describe RTF::Converters::HTML do
       expect(body(html)).to eq("\n{\\pard\nHello\n{\\line}\nworld\n\\par}\n")
     end
 
-    it 'skips unsupported elements together with their content' do
-      expect(body('<p>text</p><script>alert(1)</script>')).to eq("{\\pard\ntext\n\\par}")
+    it 'renders the text of the elements it does not support' do
+      expect(body('<p>a <font color="red">red</font> <small>small </small>b</p>'))
+        .to eq("{\\pard\na red small b\n\\par}")
+    end
+
+    it 'leaves out scripts and styles' do
+      expect(body('<p>text</p><script>alert(1)</script><style>p { color: red }</style>'))
+        .to eq("{\\pard\ntext\n\\par}")
     end
   end
 
