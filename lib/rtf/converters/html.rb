@@ -8,7 +8,9 @@ module RTF
       def initialize(html)
         raise TypeError, "HTML must be a String, not #{html.class}" unless html.is_a?(String)
 
-        @html = Nokogiri::HTML::Document.parse(html)
+        # Bytes that are not valid in the encoding of the string become
+        # U+FFFD, as with Tidy, instead of failing halfway through.
+        @html = Nokogiri::HTML::Document.parse(html.scrub)
       end
 
       def to_rtf(options = {})
