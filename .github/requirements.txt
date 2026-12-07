@@ -1,0 +1,2 @@
+# codespell, which the RuboCop workflow runs. Dependabot updates it.
+codespell==2.2.6
