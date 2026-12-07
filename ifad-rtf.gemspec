@@ -14,7 +14,7 @@ Gem::Specification.new do |spec|
   spec.homepage      = 'https://github.com/ifad/rtf'
   spec.license       = 'MIT'
 
-  spec.files         = Dir.glob('{CHANGES,LICENSE,README.rdoc,lib/**/*.rb}', File::FNM_DOTMATCH)
+  spec.files         = Dir.glob('{LICENSE,README.rdoc,lib/**/*.rb}', File::FNM_DOTMATCH)
   spec.require_paths = ['lib']
 
   spec.metadata = {
