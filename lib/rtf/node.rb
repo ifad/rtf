@@ -22,9 +22,9 @@ module RTF
     # if the Node has no previous peer.
     def previous_node
       peer = nil
-      if !parent.nil? and parent.respond_to?(:children)
+      if !parent.nil? && parent.respond_to?(:children)
         index = parent.children.index(self)
-        peer = index > 0 ? parent.children[index - 1] : nil
+        peer = index.positive? ? parent.children[index - 1] : nil
       end
       peer
     end
@@ -33,7 +33,7 @@ module RTF
     # if the Node has no previous peer.
     def next_node
       peer = nil
-      if !parent.nil? and parent.respond_to?(:children)
+      if !parent.nil? && parent.respond_to?(:children)
         index = parent.children.index(self)
         peer = parent.children[index + 1]
       end
@@ -53,7 +53,7 @@ module RTF
       node = node.parent until node.parent.nil?
       node
     end
-  end # End of the Node class.
+  end
 
   # This class represents a specialisation of the Node class to refer to a Node
   # that simply contains text.
@@ -119,9 +119,9 @@ module RTF
       # Encode as Unicode.
 
       f = ->(n) { n < 128 ? n.chr : "\\u#{n}\\'3f" }
-      rtf.encode('UTF-16LE', undef: :replace).each_codepoint.map(&f).join('')
+      rtf.encode('UTF-16LE', undef: :replace).each_codepoint.map(&f).join
     end
-  end # End of the TextNode class.
+  end
 
   # This class represents a Node that can contain other Node objects. Its a
   # base class for more specific Node types.
@@ -195,7 +195,7 @@ module RTF
     def to_rtf
       RTFError.fire("#{self.class.name}.to_rtf method not yet implemented.")
     end
-  end # End of the ContainerNode class.
+  end
 
   # This class represents a RTF command element within a document. This class
   # is concrete enough to be used on its own but will also be used as the
@@ -240,7 +240,7 @@ module RTF
     # ==== Parameters
     # text::  The String of text to be written to the node.
     def <<(text)
-      if !last.nil? and last.respond_to?(:text=)
+      if !last.nil? && last.respond_to?(:text=)
         last.append(text)
       else
         store(TextNode.new(self, text))
@@ -576,7 +576,7 @@ module RTF
     alias color  colour
     alias split? split
     alias wrap?  wrap
-  end # End of the CommandNode class.
+  end
 
   # This class represents a paragraph within an RTF document.
   class ParagraphNode < CommandNode
@@ -678,7 +678,7 @@ module RTF
     private
 
     def siblings_count
-      parent.children.select { |n| n.is_a?(self.class) }.size
+      parent.children.grep(self.class).size
     end
   end
 
@@ -810,7 +810,7 @@ module RTF
       size = 0
 
       each do |row|
-        if size > 0
+        if size.positive?
           text << "\n"
         else
           size = 1
@@ -824,7 +824,7 @@ module RTF
     alias column_shading_color column_shading_colour
     alias row_shading_color row_shading_colour
     alias shading_color shading_colour
-  end # End of the TableNode class.
+  end
 
   # This class represents a row within an RTF table. The TableRowNode is a
   # specialised container node that can hold only TableCellNodes and, once
@@ -915,7 +915,7 @@ module RTF
 
       text.string
     end
-  end # End of the TableRowNode class.
+  end
 
   # This class represents a cell within an RTF table. The TableCellNode is a
   # specialised command node that is forbidden from creating tables or having
@@ -953,11 +953,11 @@ module RTF
                       'constructor.')
       end
 
-      @width          = !width.nil? && width > 0 ? width : DEFAULT_WIDTH
-      @borders        = [!top.nil? && top > 0 ? top : nil,
-                         !right.nil? && right > 0 ? right : nil,
-                         !bottom.nil? && bottom > 0 ? bottom : nil,
-                         !left.nil? && left > 0 ? left : nil]
+      @width          = !width.nil? && width.positive? ? width : DEFAULT_WIDTH
+      @borders        = [!top.nil? && top.positive? ? top : nil,
+                         !right.nil? && right.positive? ? right : nil,
+                         !bottom.nil? && bottom.positive? ? bottom : nil,
+                         !left.nil? && left.positive? ? left : nil]
       @shading_colour = nil
       @style          = style
     end
@@ -987,7 +987,7 @@ module RTF
     # width::  The setting for the width of the border.
     def border_width=(width)
       size = width.nil? ? 0 : width
-      if size > 0
+      if size.positive?
         @borders[0] = @borders[1] = @borders[2] = @borders[3] = size.to_i
       else
         @borders = [nil, nil, nil, nil]
@@ -1001,7 +1001,7 @@ module RTF
     # width::  The new border width setting.
     def top_border_width=(width)
       size = width.nil? ? 0 : width
-      @borders[0] = (size.to_i if size > 0)
+      @borders[0] = (size.to_i if size.positive?)
     end
 
     # This method assigns a border width to the right side of a table cell.
@@ -1011,7 +1011,7 @@ module RTF
     # width::  The new border width setting.
     def right_border_width=(width)
       size = width.nil? ? 0 : width
-      @borders[1] = (size.to_i if size > 0)
+      @borders[1] = (size.to_i if size.positive?)
     end
 
     # This method assigns a border width to the bottom side of a table cell.
@@ -1021,7 +1021,7 @@ module RTF
     # width::  The new border width setting.
     def bottom_border_width=(width)
       size = width.nil? ? 0 : width
-      @borders[2] = (size.to_i if size > 0)
+      @borders[2] = (size.to_i if size.positive?)
     end
 
     # This method assigns a border width to the left side of a table cell.
@@ -1031,7 +1031,7 @@ module RTF
     # width::  The new border width setting.
     def left_border_width=(width)
       size = width.nil? ? 0 : width
-      @borders[3] = (size.to_i if size > 0)
+      @borders[3] = (size.to_i if size.positive?)
     end
 
     # This method alters the shading colour associated with a TableCellNode
@@ -1048,9 +1048,7 @@ module RTF
     # This method retrieves an array with the cell border width settings.
     # The values are inserted in top, right, bottom, left order.
     def border_widths
-      widths = []
-      @borders.each { |entry| widths.push(entry.nil? ? 0 : entry) }
-      widths
+      @borders.map { |entry| entry.nil? ? 0 : entry }
     end
 
     # This method fetches the width for top border of a cell.
@@ -1123,7 +1121,7 @@ module RTF
 
       text.string
     end
-  end # End of the TableCellNode class.
+  end
 
   # This class represents a document header.
   class HeaderNode < CommandNode
@@ -1167,7 +1165,7 @@ module RTF
     def footnote(_text)
       RTFError.fire('Footnotes are not permitted in page headers.')
     end
-  end # End of the HeaderNode class.
+  end
 
   # This class represents a document footer.
   class FooterNode < CommandNode
@@ -1211,7 +1209,7 @@ module RTF
     def footnote(_text)
       RTFError.fire('Footnotes are not permitted in page footers.')
     end
-  end # End of the FooterNode class.
+  end
 
   # This class represents an image within a RTF document. Currently only the
   # PNG, JPEG and Windows Bitmap formats are supported. Efforts are made to
@@ -1391,7 +1389,7 @@ module RTF
           done = yield @read[-1]
         end
       elsif !size.nil?
-        if size > 0
+        if size.positive?
           total = 0
           while @source.eof? == false && total < size
 
@@ -1409,7 +1407,8 @@ module RTF
       dimensions = nil
 
       # Check the image type.
-      if @type == JPEG
+      case @type
+      when JPEG
         # Read until we can't anymore or we've found what we're looking for.
         done = false
         while @source.eof? == false && done == false
@@ -1417,7 +1416,7 @@ module RTF
           read_source { |c| c == 0xff } # Read to the marker.
           read_source { |c| c != 0xff } # Skip any padding.
 
-          if @read[-1] >= 0xc0 && @read[-1] <= 0xc3
+          if @read[-1].between?(0xc0, 0xc3)
             # Read in the width and height details.
             read_source(7)
             dimensions = @read[-4, 4].pack('C4').unpack('nn').reverse
@@ -1428,11 +1427,11 @@ module RTF
             read_source(@read[-2, 2].pack('C2').unpack1('n') - 2)
           end
         end
-      elsif @type == PNG
+      when PNG
         # Read in the data to contain the width and height.
         read_source(16)
         dimensions = @read[-8, 8].pack('C8').unpack('N2')
-      elsif @type == BITMAP
+      when BITMAP
         # Read in the data to contain the width and height.
         read_source(18)
         dimensions = [to_integer(@read[-8, 4]), to_integer(@read[-4, 4])]
@@ -1443,7 +1442,7 @@ module RTF
 
     private :read_source, :get_file_type, :to_integer, :get_endian,
             :get_dimensions
-  end # End of the ImageNode class.
+  end
 
   # This class represents an RTF document. In actuality it is just a
   # specialised Node type that cannot be assigned a parent and that holds
@@ -1645,13 +1644,14 @@ module RTF
     # header::  A reference to the header object to be stored. Existing header
     #           objects are overwritten.
     def header=(header)
-      if header.type == HeaderNode::UNIVERSAL
+      case header.type
+      when HeaderNode::UNIVERSAL
         @headers[0] = header
-      elsif header.type == HeaderNode::LEFT_PAGE
+      when HeaderNode::LEFT_PAGE
         @headers[1] = header
-      elsif header.type == HeaderNode::RIGHT_PAGE
+      when HeaderNode::RIGHT_PAGE
         @headers[2] = header
-      elsif header.type == HeaderNode::FIRST_PAGE
+      when HeaderNode::FIRST_PAGE
         @headers[3] = header
       end
     end
@@ -1665,13 +1665,14 @@ module RTF
     # footer::  A reference to the footer object to be stored. Existing footer
     #           objects are overwritten.
     def footer=(footer)
-      if footer.type == FooterNode::UNIVERSAL
+      case footer.type
+      when FooterNode::UNIVERSAL
         @footers[0] = footer
-      elsif footer.type == FooterNode::LEFT_PAGE
+      when FooterNode::LEFT_PAGE
         @footers[1] = footer
-      elsif footer.type == FooterNode::RIGHT_PAGE
+      when FooterNode::RIGHT_PAGE
         @footers[2] = footer
-      elsif footer.type == FooterNode::FIRST_PAGE
+      when FooterNode::FIRST_PAGE
         @footers[3] = footer
       end
     end
@@ -1683,11 +1684,12 @@ module RTF
     #         HeaderNode::UNIVERSAL.
     def header(type = HeaderNode::UNIVERSAL)
       index = 0
-      if type == HeaderNode::LEFT_PAGE
+      case type
+      when HeaderNode::LEFT_PAGE
         index = 1
-      elsif type == HeaderNode::RIGHT_PAGE
+      when HeaderNode::RIGHT_PAGE
         index = 2
-      elsif type == HeaderNode::FIRST_PAGE
+      when HeaderNode::FIRST_PAGE
         index = 3
       end
       @headers[index]
@@ -1700,11 +1702,12 @@ module RTF
     #         FooterNode::UNIVERSAL.
     def footer(type = FooterNode::UNIVERSAL)
       index = 0
-      if type == FooterNode::LEFT_PAGE
+      case type
+      when FooterNode::LEFT_PAGE
         index = 1
-      elsif type == FooterNode::RIGHT_PAGE
+      when FooterNode::RIGHT_PAGE
         index = 2
-      elsif type == FooterNode::FIRST_PAGE
+      when FooterNode::FIRST_PAGE
         index = 3
       end
       @footers[index]
@@ -1764,20 +1767,20 @@ module RTF
       text << "\\deflang#{@language}" unless @language.nil?
       text << '\\plain\\fs24\\fet1'
       text << "\n#{@fonts.to_rtf}"
-      text << "\n#{@colours.to_rtf}" if @colours.size > 0
+      text << "\n#{@colours.to_rtf}" if @colours.size.positive?
       text << "\n#{@information.to_rtf}"
       text << "\n#{@lists.to_rtf}"
       if @headers.compact != []
         text << "\n#{@headers[3].to_rtf}" unless @headers[3].nil?
         text << "\n#{@headers[2].to_rtf}" unless @headers[2].nil?
         text << "\n#{@headers[1].to_rtf}" unless @headers[1].nil?
-        text << "\n#{@headers[0].to_rtf}" if @headers[1].nil? or @headers[2].nil?
+        text << "\n#{@headers[0].to_rtf}" if @headers[1].nil? || @headers[2].nil?
       end
       if @footers.compact != []
         text << "\n#{@footers[3].to_rtf}" unless @footers[3].nil?
         text << "\n#{@footers[2].to_rtf}" unless @footers[2].nil?
         text << "\n#{@footers[1].to_rtf}" unless @footers[1].nil?
-        text << "\n#{@footers[0].to_rtf}" if @footers[1].nil? or @footers[2].nil?
+        text << "\n#{@footers[0].to_rtf}" if @footers[1].nil? || @footers[2].nil?
       end
       text << "\n#{@style.prefix(self)}" unless @style.nil?
       each { |entry| text << "\n#{entry.to_rtf}" }
@@ -1785,5 +1788,5 @@ module RTF
 
       text.string
     end
-  end # End of the Document class.
-end # End of the RTF module.
+  end
+end

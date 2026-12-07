@@ -30,7 +30,7 @@ module RTF
     # ==== Parameters
     # message::  A string containing the exception message. Defaults to nil.
     def self.fire(message = nil)
-      raise RTFError.new(message)
+      raise RTFError, message
     end
-  end # End of the RTFError class.
-end # End of the RTF module.
+  end
+end

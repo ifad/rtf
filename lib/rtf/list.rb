@@ -14,7 +14,7 @@ module RTF
     def to_rtf(indent = 0)
       return '' if @templates.empty?
 
-      prefix = indent > 0 ? ' ' * indent : ''
+      prefix = indent.positive? ? ' ' * indent : ''
 
       # List table
       text = "#{prefix}{\\*\\listtable"
@@ -99,7 +99,7 @@ module RTF
       disc: ListMarker.new('disc', 0x2022),
       hyphen: ListMarker.new('hyphen', 0x2043),
       decimal: ListMarker.new('decimal')
-    }
+    }.freeze
 
     def initialize(id)
       @levels = []
@@ -116,7 +116,7 @@ module RTF
     end
 
     def to_rtf(indent = 0)
-      prefix = indent > 0 ? ' ' * indent : ''
+      prefix = indent.positive? ? ' ' * indent : ''
 
       text = "#{prefix}{\\list\\listtemplate#{id}\\listhybrid"
       @levels.each { |lvl| text << lvl.to_rtf }
@@ -135,7 +135,7 @@ module RTF
       5669, 6236, 6803
     ].freeze
 
-    ResetTabs = [560].concat(LevelTabs[2..-1]).freeze
+    ResetTabs = [560].concat(LevelTabs[2..]).freeze
 
     attr_reader :level, :marker
 
@@ -186,7 +186,7 @@ module RTF
     end
 
     def to_rtf(indent = 0)
-      prefix = indent > 0 ? ' ' * indent : ''
+      prefix = indent.positive? ? ' ' * indent : ''
 
       text = "#{prefix}{\\listlevel\\levelstartat1"
 
