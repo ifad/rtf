@@ -46,10 +46,6 @@ module RTF
       !@codepoint.nil?
     end
 
-    def type
-      bullet? ? :bullet : :decimal
-    end
-
     def number_type
       # 23: bullet, 0: arabic
       # applies to the \levelnfcN macro
@@ -147,14 +143,6 @@ module RTF
       @template = template
       @level    = level
       @marker   = marker
-    end
-
-    def type
-      @marker.type
-    end
-
-    def reset_tabs
-      ResetTabs
     end
 
     def tabs
