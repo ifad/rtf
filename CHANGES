@@ -1,4 +1,12 @@
 == CHANGES
+0.5.0
+  * Gem: renamed to ifad-rtf
+  * Converters: added the HTML to RTF converter, loaded with require "rtf/converters" [Marcello Barnaba]
+  * Converters: HTML: whitespace, carriage return and traversal fixes [Marcello Barnaba]
+  * Converters: HTML: HTML is cleaned with tidy before conversion (adds the tidy-ext and nokogiri dependencies) [Marcello Barnaba]
+  * Converters: HTML: H4 support and smaller headings font sizes [Marcello Barnaba]
+  * Converters: HTML: fixed the excess space bug [Marcello Barnaba]
+  * Added a test for UTF-8 [Marcello Barnaba]
 0.4.2 
   * Fix bug causing TextNode.to_rtf to return nil under 1.8.7[Jason Langenauer]
   * Tests run under Ruby 1.9.2 and later [clbustos]
