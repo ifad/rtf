@@ -45,16 +45,17 @@ RSpec.describe RTF::TextNode do
       RTF::TextNode.new(nil)
     end.to raise_error(RTF::RTFError)
   end
+
   it 'test_utf8' do
     nodes = []
     nodes.push(RTF::TextNode.new(@node))
     nodes.push(RTF::TextNode.new(@node))
 
-    nodes[0].text = "ASCCI"
-    expect(nodes[0].to_rtf).to eq("ASCCI")
+    nodes[0].text = 'ASCCI'
+    expect(nodes[0].to_rtf).to eq('ASCCI')
 
-    utf8 = "Á"
-    exp = "\\u#{utf8.unpack("U")[0]}\\'3f"
+    utf8 = 'Á'
+    exp = "\\u#{utf8.unpack1('U')}\\'3f"
     nodes[0].text = utf8
     expect(nodes[0].to_rtf).to eq(exp)
   end

@@ -1,14 +1,14 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-$LOAD_PATH.unshift(File.dirname(__FILE__) + "/../lib/")
+$LOAD_PATH.unshift(File.dirname(__FILE__) + '/../lib/')
 
 require 'rtf'
 
 include RTF
 
-colours = [Colour.new(0, 0, 0),
-           Colour.new(255, 255, 255)]
+[Colour.new(0, 0, 0),
+ Colour.new(255, 255, 255)]
 
 # Create the used styles.
 styles                           = {}
@@ -42,6 +42,4 @@ table[2][0] << 'Cell 2,0'
 table[2][1] << 'Cell 2,1'
 table[2][2] << 'Cell 2,2'
 
-File.open('example02.rtf', 'w') do |file|
-  file.write(document.to_rtf)
-end
+File.write('example02.rtf', document.to_rtf)

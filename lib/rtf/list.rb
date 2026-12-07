@@ -19,7 +19,7 @@ module RTF
       # List table
       text = "#{prefix}{\\*\\listtable"
       @templates.each { |tpl| text << tpl.to_rtf }
-      text << "}"
+      text << '}'
 
       # List override table, a Cargo Cult.
       text << "#{prefix}{\\*\\listoverridetable"
@@ -58,7 +58,7 @@ module RTF
     end
 
     def name
-      name  = "\\{#@name\\}"
+      name  = "\\{#{@name}\\}"
       name << '.' unless bullet?
       name
     end
@@ -74,7 +74,7 @@ module RTF
       # dot following the actual number.
       #
       if bullet?
-        "\\'01\\uc0\\u#@codepoint"
+        "\\'01\\uc0\\u#{@codepoint}"
       else
         "\\'02\\'00. "
       end
@@ -83,7 +83,7 @@ module RTF
     def text_format(n = nil)
       text =
         if bullet?
-          "\\uc0\\u#@codepoint"
+          "\\uc0\\u#{@codepoint}"
         else
           "#{n}."
         end
@@ -96,9 +96,9 @@ module RTF
     attr_reader :id
 
     Markers = {
-      :disc => ListMarker.new('disc', 0x2022),
-      :hyphen => ListMarker.new('hyphen', 0x2043),
-      :decimal => ListMarker.new('decimal')
+      disc: ListMarker.new('disc', 0x2022),
+      hyphen: ListMarker.new('hyphen', 0x2043),
+      decimal: ListMarker.new('decimal')
     }
 
     def initialize(id)
@@ -140,13 +140,9 @@ module RTF
     attr_reader :level, :marker
 
     def initialize(template, marker, level)
-      unless marker.kind_of? ListMarker
-        RTFError.fire("Invalid marker #{marker.inspect}")
-      end
+      RTFError.fire("Invalid marker #{marker.inspect}") unless marker.is_a? ListMarker
 
-      unless ValidLevels.include? level
-        RTFError.fire("Invalid list level: #{level}")
-      end
+      RTFError.fire("Invalid list level: #{level}") unless ValidLevels.include? level
 
       @template = template
       @level    = level
@@ -171,7 +167,8 @@ module RTF
           # would look good on every RTF editor :-p
           #
           a, = tabs.shift(3)
-          a, b = a + 720, a + 1220
+          b = a + 1220
+          a += 720
           tabs.shift while tabs.first < b
           tabs.unshift a, b
         end
@@ -181,7 +178,7 @@ module RTF
     end
 
     def id
-      @id ||= @template.id * 10 + level
+      @id ||= (@template.id * 10) + level
     end
 
     def indent

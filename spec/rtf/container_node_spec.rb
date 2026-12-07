@@ -19,9 +19,9 @@ RSpec.describe RTF::ContainerNode do
     expect(nodes[1][-1]).to be_nil
 
     count = 0
-    nodes[0].each { |entry| count += 1 }
+    nodes[0].each { |_entry| count += 1 }
     expect(count).to eq(0)
-    nodes[1].each { |entry| count += 1 }
+    nodes[1].each { |_entry| count += 1 }
     expect(count).to eq(0)
   end
 
@@ -39,7 +39,7 @@ RSpec.describe RTF::ContainerNode do
     expect(node.last).to eq(child1)
 
     count = 0
-    node.each { |entry| count += 1 }
+    node.each { |_entry| count += 1 }
     expect(count).to eq(1)
 
     node.store(child2)

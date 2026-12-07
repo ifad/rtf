@@ -22,17 +22,17 @@ module RTF
     # RTFError::  Generated whenever an invalid intensity setting is
     #             specified for the red, green or blue values.
     def initialize(red, green, blue)
-      if red.kind_of?(Integer) == false || red < 0 || red > 255
+      if red.is_a?(Integer) == false || red < 0 || red > 255
         RTFError.fire("Invalid red intensity setting ('#{red}') specified " \
-                      "for a Colour object.")
+                      'for a Colour object.')
       end
-      if green.kind_of?(Integer) == false || green < 0 || green > 255
+      if green.is_a?(Integer) == false || green < 0 || green > 255
         RTFError.fire("Invalid green intensity setting ('#{green}') " \
-                      "specified for a Colour object.")
+                      'specified for a Colour object.')
       end
-      if blue.kind_of?(Integer) == false || blue < 0 || blue > 255
+      if blue.is_a?(Integer) == false || blue < 0 || blue > 255
         RTFError.fire("Invalid blue intensity setting ('#{blue}') " \
-                      "specified for a Colour object.")
+                      'specified for a Colour object.')
       end
 
       @red   = red
@@ -44,11 +44,11 @@ module RTF
     #
     # ==== Parameters
     # object::  A reference to the object to be compared with.
-    def ==(object)
-      object.instance_of?(Colour) &&
-        object.red   == @red &&
-        object.green == @green &&
-        object.blue  == @blue
+    def ==(other)
+      other.instance_of?(Colour) &&
+        other.red   == @red &&
+        other.green == @green &&
+        other.blue  == @blue
     end
 
     # This method returns a textual description for a Colour object.
@@ -99,18 +99,16 @@ module RTF
     # ==== Parameters
     # colour::  The colour to be added to the table.
     def add(colour)
-      if colour.instance_of?(Colour)
-        @colours.push(colour) if @colours.index(colour) == nil
-      end
+      @colours.push(colour) if colour.instance_of?(Colour) && @colours.index(colour).nil?
       self
     end
 
     # This method iterates over the contents of a ColourTable object. This
     # iteration does not include the implicit default colour entry.
-    def each
-      if block_given?
-        @colours.each { |colour| yield colour }
-      end
+    def each(&)
+      return unless block_given?
+
+      @colours.each(&)
     end
 
     # This method overloads the array dereference operator for the ColourTable
@@ -132,7 +130,7 @@ module RTF
     # colour::  The colour to retrieve the index of.
     def index(colour)
       index = @colours.index(colour)
-      index == nil ? index : index + 1
+      index.nil? ? index : index + 1
     end
 
     # This method generates a textual description for a ColourTable object.

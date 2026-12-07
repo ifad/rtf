@@ -19,7 +19,7 @@ module RTF
 
     # A declaration for a font family. This family is used where none of the
     # other families apply.
-    NIL                           = 'nil'.intern
+    NIL                           = :nil
 
     # Attribute accessor.
     attr_reader :family, :name
@@ -36,9 +36,7 @@ module RTF
     # RTFError::  Generated whenever an invalid font family is specified.
     def initialize(family, name)
       # Check that a valid family has been provided.
-      if ![MODERN, ROMAN, SWISS, NIL].include?(family)
-        RTFError::fire("Unknown font family specified for Font object.")
-      end
+      RTFError.fire('Unknown font family specified for Font object.') unless [MODERN, ROMAN, SWISS, Font::NIL].include?(family)
       @family = family
       @name   = name
     end
@@ -48,10 +46,10 @@ module RTF
     #
     # ==== Parameters
     # object::  A reference to the object to be compared with.
-    def ==(object)
-      object.instance_of?(Font) &&
-        object.family == @family &&
-        object.name   == @name
+    def ==(other)
+      other.instance_of?(Font) &&
+        other.family == @family &&
+        other.name   == @name
     end
 
     # This method fetches a textual description for a Font object.
@@ -104,17 +102,15 @@ module RTF
     # font::  A reference to the font to be added. If this is not a Font
     #         object or already exists in the table it will be ignored.
     def add(font)
-      if font.instance_of?(Font)
-        @fonts.push(font) if @fonts.index(font) == nil
-      end
+      @fonts.push(font) if font.instance_of?(Font) && @fonts.index(font).nil?
       self
     end
 
     # This method iterates over the contents of a FontTable object. This
     # method expects a block that takes a single parameter (the next font
     # from the table).
-    def each
-      @fonts.each { |font| yield font } if block_given?
+    def each(&)
+      @fonts.each(&) if block_given?
     end
 
     # This method overloads the array dereference operator for the FontTable

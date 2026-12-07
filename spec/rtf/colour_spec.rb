@@ -13,7 +13,7 @@ RSpec.describe RTF::Colour do
     expect(colours[0]).to eq(colours[0])
     expect(colours[1]).not_to eq(colours[2])
     expect(colours[3]).to eq(RTF::Colour.new(0, 0, 100))
-    expect(colours[4]).not_to eq(12345)
+    expect(colours[4]).not_to eq(12_345)
 
     expect(colours[0].red).to eq(255)
     expect(colours[0].green).to eq(255)

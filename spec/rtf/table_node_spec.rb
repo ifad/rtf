@@ -53,7 +53,7 @@ RSpec.describe RTF::TableNode do
     expect(table[2][1].shading_colour).to be_nil
     expect(table[2][2].shading_colour).to eq(@colours[1])
 
-    table.shading_colour(@colours[2]) { |cell, x, y| x == y }
+    table.shading_colour(@colours[2]) { |_cell, x, y| x == y }
     expect(table[0][0].shading_colour).to eq(@colours[2])
     expect(table[0][1].shading_colour).to be_nil
     expect(table[0][2].shading_colour).to eq(@colours[1])
