@@ -140,10 +140,11 @@ module RTF
           rtf.paragraph(&recurse)
         end
 
-        # Newlines become spaces, and spaces are kept between inline content
-        # but dropped where the text starts or ends a block.
+        # As in a browser, each run of whitespace becomes a space, but \s
+        # leaves out non-breaking spaces. Spaces are kept between inline
+        # content but dropped where the text starts or ends a block.
         def text
-          text = @node.text.gsub(/\n+/, ' ')
+          text = @node.text.gsub(/\s+/, ' ')
           text = text.lstrip if block_edge?(@node, :previous_sibling)
           text = text.rstrip if block_edge?(@node, :next_sibling)
           text

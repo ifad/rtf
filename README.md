@@ -170,10 +170,11 @@ It renders every other element, such as `span`, `font`, `h5` or a table cell,
 as its text inside the surrounding text: it does not start a new line. It
 leaves out images, scripts and styles.
 
-It writes newlines in the text as spaces and keeps non-breaking spaces, and it
-replaces bytes that are not valid UTF-8 with the replacement character, U+FFFD.
-It drops empty paragraphs, and a `div` that only wraps another `div`, as Action
-Text renders rich text, becomes a single paragraph.
+It writes each run of whitespace in the text, such as a newline or a tab, as a
+space and keeps non-breaking spaces, and it replaces bytes that are not valid
+UTF-8 with the replacement character, U+FFFD. It drops empty paragraphs, and a
+`div` that only wraps another `div`, as Action Text renders rich text, becomes
+a single paragraph.
 
 It raises an `RTF::RTFError` for HTML that libxml2 cannot parse to the end,
 such as elements nested more than 255 levels deep or a text longer than 10 MB.
