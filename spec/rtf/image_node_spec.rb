@@ -128,4 +128,33 @@ RSpec.describe RTF::ImageNode do
       end.to raise_error(RTF::RTFError, 'Access to the locked.png file denied.')
     end
   end
+
+  it 'reads images from open files' do
+    image = File.open(fixture_file_path('jpeg2.jpg')) { |file| described_class.new(document, file, 1) }
+
+    expect([image.width, image.height]).to eq([123, 456])
+  end
+
+  it 'rejects sources other than paths and files' do
+    expect do
+      described_class.new(document, StringIO.new('image'), 1)
+    end.to raise_error(RTF::RTFError, 'Unrecognised source specified for ImageNode.')
+  end
+
+  it 'rejects bitmaps whose header does not match the file size' do
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, 'truncated.bmp')
+      File.binwrite(path, File.binread(fixture_file_path('bitmap1.bmp'))[0, 100])
+
+      expect do
+        described_class.new(document, path, 1)
+      end.to raise_error(RTF::RTFError, 'The truncated.bmp file contains an unknown or unsupported image type.')
+    end
+  end
+
+  it 'renders no scaling or cropping when none is set' do
+    image = described_class.new(document, fixture_file_path('png1.png'), 1)
+
+    expect(image.to_rtf).to start_with("{\\*\\shppict{\\pict\\picw20\\pich20\\bliptag1\\pngblip\n89504e47")
+  end
 end

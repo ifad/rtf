@@ -58,4 +58,11 @@ RSpec.describe RTF::ContainerNode do
       described_class.new(nil).to_rtf
     end.to raise_error(RTF::RTFError)
   end
+
+  it 'ignores nil children' do
+    node = described_class.new(nil)
+
+    expect(node.store(nil)).to be_nil
+    expect(node.size).to eq(0)
+  end
 end

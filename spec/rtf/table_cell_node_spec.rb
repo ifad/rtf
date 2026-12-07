@@ -77,4 +77,43 @@ RSpec.describe RTF::TableCellNode do
     expect(cells[0].to_rtf).to eq("\\pard\\intbl\n\n\\cell")
     expect(cells[1].to_rtf).to eq("\\pard\\intbl\nAdded text.\n\\cell")
   end
+
+  it 'accepts only paragraph styles' do
+    expect { described_class.new(row, 100, RTF::CharacterStyle.new) }.to raise_error(RTF::RTFError)
+
+    cell = described_class.new(row)
+    expect { cell.style = RTF::CharacterStyle.new }.to raise_error(RTF::RTFError)
+
+    style = RTF::ParagraphStyle.new
+    cell.style = style
+    expect(cell.style).to eq(style)
+
+    cell.style = nil
+    expect(cell.style).to be_nil
+  end
+
+  it 'switches borders off when given nil widths' do
+    cell = described_class.new(row, 100, nil, 10, 10, 10, 10)
+
+    cell.top_border_width = nil
+    cell.right_border_width = nil
+    cell.bottom_border_width = nil
+    cell.left_border_width = nil
+    expect(cell.border_widths).to eq([0, 0, 0, 0])
+
+    cell.border_width = 10
+    cell.border_width = nil
+    expect(cell.border_widths).to eq([0, 0, 0, 0])
+  end
+
+  it 'renders a styled cell on one line when not split' do
+    style = RTF::ParagraphStyle.new
+    style.justification = RTF::ParagraphStyle::CENTER_JUSTIFY
+    cell = described_class.new(row, 100, style)
+    cell.split = false
+    cell << 'a'
+    cell.line_break
+
+    expect(cell.to_rtf).to eq("\\pard\\intbl\\qc \na\n{\\line} \\cell")
+  end
 end

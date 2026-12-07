@@ -77,4 +77,18 @@ RSpec.describe RTF::ParagraphStyle do
     style.space_before = 918
     expect(style.prefix(nil, nil)).to eq('\qr\li234\ri1020\fi100\sb918\sa25\sl645\rtlpar')
   end
+
+  it 'copies its settings from a base style' do
+    base = described_class.new
+    base.justification     = RTF::ParagraphStyle::RIGHT_JUSTIFY
+    base.left_indent       = 1
+    base.right_indent      = 2
+    base.first_line_indent = 3
+    base.space_before      = 4
+    base.space_after       = 5
+    base.line_spacing      = 6
+    base.flow              = RTF::Style::RIGHT_TO_LEFT
+
+    expect(described_class.new(base).prefix(nil, nil)).to eq(base.prefix(nil, nil))
+  end
 end

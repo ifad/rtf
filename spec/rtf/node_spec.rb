@@ -21,4 +21,15 @@ RSpec.describe RTF::Node do
     expect(nodes[1].previous_node).to be_nil
     expect(nodes[1].next_node).to be_nil
   end
+
+  it 'has no previous node when it is the first child' do
+    parent = RTF::ContainerNode.new(nil)
+    first  = described_class.new(parent)
+    second = described_class.new(parent)
+    parent.store(first)
+    parent.store(second)
+
+    expect(first.previous_node).to be_nil
+    expect(second.previous_node).to eq(first)
+  end
 end

@@ -108,4 +108,57 @@ RSpec.describe RTF::Document do
       document.parent = document
     end.to raise_error(RTF::RTFError)
   end
+
+  it 'stores a header and a footer of every type' do
+    document = described_class.new(fonts[0])
+    types = %i[UNIVERSAL LEFT_PAGE RIGHT_PAGE FIRST_PAGE]
+    headers = types.map { |type| RTF::HeaderNode.new(document, RTF::HeaderNode.const_get(type)) }
+    footers = types.map { |type| RTF::FooterNode.new(document, RTF::FooterNode.const_get(type)) }
+
+    headers.each { |header| document.header = header }
+    footers.each { |footer| document.footer = footer }
+
+    expect(headers.map { |header| document.header(header.type) }).to eq(headers)
+    expect(footers.map { |footer| document.footer(footer.type) }).to eq(footers)
+  end
+
+  it 'ignores headers and footers of an unknown type' do
+    document = described_class.new(fonts[0])
+    header = RTF::HeaderNode.new(document)
+    header.type = :unknown
+    footer = RTF::FooterNode.new(document)
+    footer.type = :unknown
+
+    document.header = header
+    document.footer = footer
+
+    expect([document.header, document.footer]).to eq([nil, nil])
+  end
+
+  it 'renders the universal header unless left and right page headers replace it' do
+    document = described_class.new(fonts[0])
+    universal = RTF::HeaderNode.new(document)
+    universal.paragraph { |paragraph| paragraph << 'All pages' }
+    document.header = universal
+
+    expect(document.to_rtf).to include("{\\header{\\pard\nAll pages\n\\par}}")
+
+    document.header = RTF::HeaderNode.new(document, RTF::HeaderNode::LEFT_PAGE)
+    document.header = RTF::HeaderNode.new(document, RTF::HeaderNode::RIGHT_PAGE)
+
+    expect(document.to_rtf).not_to include('All pages')
+  end
+
+  it 'omits the language when it has none' do
+    document = described_class.new(fonts[0], nil, RTF::Document::CS_ANSI, nil)
+
+    expect(document.to_rtf).to start_with('{\rtf1\ansi\deff0\plain')
+  end
+
+  it 'renders the colour table when colours are used' do
+    document = described_class.new(fonts[0])
+    document.foreground(RTF::Colour.new(255, 0, 0)) { |node| node << 'red' }
+
+    expect(document.to_rtf).to include("{\\colortbl\n;\n\\red255\\green0\\blue0;\n}")
+  end
 end
