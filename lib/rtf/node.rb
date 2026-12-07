@@ -600,7 +600,9 @@ module RTF
 
       suffix  = +'\pard'
       suffix << ListLevel::ResetTabs.map { |tw| "\\tx#{tw}" }.join
-      suffix << '\ql\qlnatural\pardirnatural\cf0 \\'
+      # A backslash before a newline ends the paragraph; without the newline
+      # it would escape whatever follows, such as the backslash ending an item.
+      suffix << "\\ql\\qlnatural\\pardirnatural\\cf0 \\\n"
 
       super(parent, prefix, suffix, true, false)
 

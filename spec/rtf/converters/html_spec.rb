@@ -91,6 +91,13 @@ RSpec.describe RTF::Converters::HTML do
       expect(rtf).to include("{\\listtext\t1.\t}one\\\n{\\listtext\t2.\t}two\\\n")
     end
 
+    it 'prints no backslash after a list nested in a list item' do
+      rtf = described_class.new('<ul><li>a<ul><li>b</li></ul></li><li>c</li></ul>').to_rtf
+
+      # Two backslashes in a row are an escaped, printed backslash.
+      expect(rtf).not_to include('\\\\')
+    end
+
     it 'declares every list in the list table' do
       rtf = described_class.new('<ul><li>a</li></ul><ol><li>b</li></ol>').to_rtf
 
