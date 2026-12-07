@@ -91,6 +91,7 @@ module RTF
           when 'b', 'strong'            then rtf.bold(&recurse)
           when 'i', 'em', 'cite'        then rtf.italic(&recurse)
           when 'u'                      then rtf.underline(&recurse)
+          when 'del', 's', 'strike'     then rtf.strike(&recurse)
           when 'blockquote', 'p', 'div', 'center' then paragraph(rtf)
           when 'sup'                    then rtf.superscript(&recurse)
           when 'sub'                    then rtf.subscript(&recurse)
