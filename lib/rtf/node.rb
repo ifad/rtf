@@ -664,25 +664,15 @@ module RTF
     #
     # ==== Parameters
     # parent::   A reference to the node that owns the table.
-    # rows::     The number of rows in the tabkle.
+    # rows::     The number of rows in the table.
     # columns::  The number of columns in the table.
     # *widths::  One or more integers specifying the widths of the table
     #            columns.
-    def initialize(parent, *args, &block)
-      if args.size >= 2
-        rows = args.shift
-        columns = args.shift
-        widths = args
-        super(parent) do
-          entries = []
-          rows.times { entries.push(TableRowNode.new(self, columns, *widths)) }
-          entries
-        end
-
-      elsif block
-        block.arity < 1 ? instance_eval(&block) : yield(self)
-      else
-        raise 'You should use 0 or >2 args'
+    def initialize(parent, rows, columns, *widths)
+      super(parent) do
+        entries = []
+        rows.times { entries.push(TableRowNode.new(self, columns, *widths)) }
+        entries
       end
       @cell_margin = 100
     end
