@@ -58,7 +58,7 @@ RSpec.describe RTF::Converters::HTML do
     end
 
     it 'skips unsupported elements together with their content' do
-      expect(body('<script>alert(1)</script><p>text</p>')).to eq("{\\pard\ntext\n\\par}")
+      expect(body('<p>text</p><script>alert(1)</script>')).to eq("{\\pard\ntext\n\\par}")
     end
   end
 

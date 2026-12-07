@@ -75,4 +75,15 @@ RSpec.describe RTF::DocumentStyle do
     expect(style.body_width).to eq(RTF::Paper::A4.height - lr_margin)
     expect(style.body_height).to eq(RTF::Paper::A4.width - tb_margin)
   end
+
+  it 'renders no page size or margins when they are unset' do
+    style = described_class.new
+    style.paper = nil
+    style.left_margin = style.right_margin = style.top_margin = style.bottom_margin = nil
+
+    expect(style.prefix).to eq('')
+
+    style.orientation = RTF::DocumentStyle::LANDSCAPE
+    expect(style.prefix).to eq('\sectd\lndscpsxn')
+  end
 end

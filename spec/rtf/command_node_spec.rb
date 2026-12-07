@@ -246,4 +246,74 @@ RSpec.describe RTF::CommandNode do
     expect(nodes[1].previous_node).to eq(nodes[0])
     expect(nodes[1].next_node).to eq(nodes[2])
   end
+
+  it 'renders no prefix when it has none' do
+    node = described_class.new(RTF::Node.new(nil), nil)
+    node << 'text'
+
+    expect(node.to_rtf).to eq("{\ntext\n}")
+  end
+
+  it 'appends links with or without text' do
+    document = RTF::Document.new(RTF::Font.new(RTF::Font::ROMAN, 'Arial'))
+
+    document.link('https://example.com', 'text')
+    document.link('https://example.org') { |link| link << 'block' }
+
+    expect(document[0].to_rtf).to eq('{\field{\*\fldinst HYPERLINK "https://example.com"}{\fldrslt text}}')
+    expect(document[1].to_rtf).to eq('{\field{\*\fldinst HYPERLINK "https://example.org"}{\fldrslt block}}')
+  end
+
+  it 'appends footnotes and skips empty ones' do
+    document = RTF::Document.new(RTF::Font.new(RTF::Font::ROMAN, 'Arial'))
+
+    document.paragraph do |paragraph|
+      paragraph << 'Body'
+      paragraph.footnote('Note')
+      paragraph.footnote('')
+      paragraph.footnote(nil)
+    end
+
+    expect(document[0].to_rtf).to eq("{\\pard\nBody\n{\\fs16\\up6\\chftn}\n" \
+                                     "{\\footnote {\\fs16\\up6\\chftn}{\\pard\nNote\n\\par}}\n\\par}")
+  end
+
+  it 'appends images with an identifier unique in the document' do
+    document = RTF::Document.new(RTF::Font.new(RTF::Font::ROMAN, 'Arial'))
+
+    document.paragraph do |paragraph|
+      paragraph.image(fixture_file_path('png1.png'))
+      paragraph.image(fixture_file_path('png1.png'))
+    end
+
+    expect(document[0][0].to_rtf).to match(/\\bliptag\d{6}1\\pngblip/)
+    expect(document[0][1].to_rtf).to match(/\\bliptag\d{6}2\\pngblip/)
+  end
+
+  it 'applies foreground and background colours and adds them to the colour table' do
+    document = RTF::Document.new(RTF::Font.new(RTF::Font::ROMAN, 'Arial'))
+    red  = RTF::Colour.new(255, 0, 0)
+    blue = RTF::Colour.new(0, 0, 255)
+
+    document.foreground(red) { |node| node << 'f' }
+    document.background(blue) { |node| node << 'b' }
+    document.colour(red, blue) { |node| node << 'c' }
+
+    expect(document.map(&:to_rtf)).to eq(["{\\cf1\nf\n}", "{\\cb2\nb\n}", "{\\cf1\\cb2\nc\n}"])
+    expect(document.colours.each.to_a).to eq([red, blue])
+  end
+
+  it 'rejects paragraph styles in apply' do
+    document = RTF::Document.new(RTF::Font.new(RTF::Font::ROMAN, 'Arial'))
+
+    expect { document.apply(RTF::ParagraphStyle.new) }.to raise_error(RTF::RTFError)
+  end
+
+  it 'passes a new table to the block' do
+    document = RTF::Document.new(RTF::Font.new(RTF::Font::ROMAN, 'Arial'))
+
+    table = document.table(1, 1) { |node| node[0][0] << 'cell' }
+
+    expect(table[0][0][0].text).to eq('cell')
+  end
 end
