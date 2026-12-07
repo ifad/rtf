@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # RTF::Colour class unit test class.
 RSpec.describe RTF::Colour do
   it 'test_01' do

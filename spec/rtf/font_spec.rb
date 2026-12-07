@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # RTF::Font class unit test class.
 RSpec.describe RTF::Font do
   it 'test_01' do

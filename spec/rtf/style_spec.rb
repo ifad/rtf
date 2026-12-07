@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # RTF::Information class unit test class.
 RSpec.describe RTF::Style do
   it 'test_basics' do

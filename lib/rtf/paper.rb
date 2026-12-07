@@ -1,4 +1,5 @@
 #!/usr/bin/env ruby
+# frozen_string_literal: true
 
 module RTF
   # This class represents a definition for a paper size and provides a set
