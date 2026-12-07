@@ -33,7 +33,7 @@ begin
     p << 'to a document can result in the document file becoming very large. '
     p << 'The Ruby RTF library supports the addition of images in the PNG, '
     p << 'JPEG and Windows device independent bitmap formats. A compressed '
-    p << 'image format (like PNG or JPEG) is preferrable to the plain bitmap '
+    p << 'image format (like PNG or JPEG) is preferable to the plain bitmap '
     p << 'format as this will result in a smaller document file.'
   end
 
