@@ -6,6 +6,8 @@ module RTF
   module Converters
     class HTML
       def initialize(html)
+        raise TypeError, "HTML must be a String, not #{html.class}" unless html.is_a?(String)
+
         @html = Nokogiri::HTML::Document.parse(html)
       end
 
