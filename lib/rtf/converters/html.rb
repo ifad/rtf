@@ -97,8 +97,8 @@ module RTF
           when 'span'                   then recurse.call(rtf)
           when 'sup'                    then rtf.superscript(&recurse)
           when 'sub'                    then rtf.subscript(&recurse)
-          when 'ul'                     then rtf.list :bullets, &recurse
-          when 'ol'                     then rtf.list :decimal, &recurse
+          when 'ul'                     then list(rtf, :bullets)
+          when 'ol'                     then list(rtf, :decimal)
           when 'li'                     then item(rtf)
           when 'a'                      then rtf.link @node[:href], &recurse
           when 'h1', 'h2', 'h3', 'h4'   then rtf.apply(Helpers.style(@node.name), &recurse)
@@ -114,6 +114,13 @@ module RTF
         end
 
         private
+
+        # RTF lists have nine levels: the lists nested deeper stay at the ninth.
+        def list(rtf, kind)
+          return recurse.call(rtf) if rtf.is_a?(ListLevelNode) && rtf.level == ListLevel::ValidLevels.max
+
+          rtf.list(kind, &recurse)
+        end
 
         # As Tidy did, an item outside a list gets a bulleted list of its own.
         def item(rtf)

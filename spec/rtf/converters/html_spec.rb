@@ -141,6 +141,12 @@ RSpec.describe RTF::Converters::HTML do
       expect(body('<div><li>two</li></div>')).to eq(body('<div><ul><li>two</li></ul></div>'))
     end
 
+    it 'renders the lists nested beyond the ninth level at the ninth level' do
+      rtf = body("#{'<ul>' * 10}<li>deep</li>#{'</ul>' * 10}")
+
+      expect(rtf).to include("\\ls1\\ilvl8\\cf0\n{\\listtext\t\\uc0\\u8226\t}deep\\")
+    end
+
     it 'declares every list in the list table' do
       rtf = described_class.new('<ul><li>a</li></ul><ol><li>b</li></ol>').to_rtf
 

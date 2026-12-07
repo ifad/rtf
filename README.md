@@ -161,7 +161,8 @@ The converter supports these elements:
 * `b` and `strong`, `i`, `em` and `cite`, `u`, `sup`, `sub` and `code`;
 * `a` as a hyperlink;
 * `ul` and `ol` lists with their `li` items, and an `li` outside a list as a
-  bulleted list;
+  bulleted list. RTF has nine list levels: lists nested deeper stay at the
+  ninth;
 * `span`, as its content.
 
 It leaves out every other element together with its content, such as tables,
