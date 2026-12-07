@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'rtf'
 module RTF::Converters
   # Empty, for now

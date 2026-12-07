@@ -1,4 +1,5 @@
 #!/usr/bin/env ruby
+# frozen_string_literal: true
 
 require 'stringio'
 
@@ -583,7 +584,7 @@ module RTF
   # This class represents a paragraph within an RTF document.
   class ParagraphNode < CommandNode
     def initialize(parent, style = nil)
-      prefix = '\pard'
+      prefix = +'\pard'
       prefix << style.prefix(nil, nil) if style
 
       super(parent, prefix, '\par')
@@ -600,7 +601,7 @@ module RTF
     def initialize(parent)
       prefix  = "\\"
 
-      suffix  = '\pard'
+      suffix  = +'\pard'
       suffix << ListLevel::ResetTabs.map { |tw| "\\tx#{tw}" }.join
       suffix << '\ql\qlnatural\pardirnatural\cf0 \\'
 
@@ -630,7 +631,7 @@ module RTF
       @kind     = kind
       @level    = template.level_for(level, kind)
 
-      prefix  = '\pard'
+      prefix  = +'\pard'
       prefix << @level.tabs.map { |tw| "\\tx#{tw}" }.join
       prefix << "\\li#{@level.indent}\\fi-#{@level.indent}"
       prefix << "\\ql\\qlnatural\\pardirnatural\n"

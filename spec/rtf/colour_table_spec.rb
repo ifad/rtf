@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # RTF::ColourTable class unit test class.
 RSpec.describe RTF::ColourTable do
   before do

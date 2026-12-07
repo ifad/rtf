@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # RTF::FontTable class unit test class.
 RSpec.describe RTF::FontTable do
   before do
