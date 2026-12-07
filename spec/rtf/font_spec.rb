@@ -37,4 +37,11 @@ RSpec.describe RTF::Font do
       described_class.new(12_345, 'Ningy')
     end.to raise_error(RTF::RTFError)
   end
+
+  it 'differs from a font of another name or family' do
+    font = described_class.new(RTF::Font::ROMAN, 'Arial')
+
+    expect(font).not_to eq(described_class.new(RTF::Font::ROMAN, 'Times New Roman'))
+    expect(font).not_to eq(described_class.new(RTF::Font::SWISS, 'Arial'))
+  end
 end

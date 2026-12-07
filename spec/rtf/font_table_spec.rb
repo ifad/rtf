@@ -87,6 +87,13 @@ RSpec.describe RTF::FontTable do
                                        '}')
   end
 
+  it 'ignores objects that are not fonts' do
+    table = described_class.new('Arial', nil)
+    table.add(:courier)
+
+    expect(table.size).to eq(0)
+  end
+
   it 'returns an enumerator from each without a block' do
     expect(described_class.new(*fonts).each.to_a).to eq(fonts)
   end
