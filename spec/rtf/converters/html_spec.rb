@@ -136,6 +136,11 @@ RSpec.describe RTF::Converters::HTML do
       expect(rtf).not_to include('\\\\')
     end
 
+    it 'renders a list item outside a list as a bulleted list' do
+      expect(body('<li>one</li>')).to eq(body('<ul><li>one</li></ul>'))
+      expect(body('<div><li>two</li></div>')).to eq(body('<div><ul><li>two</li></ul></div>'))
+    end
+
     it 'declares every list in the list table' do
       rtf = described_class.new('<ul><li>a</li></ul><ol><li>b</li></ol>').to_rtf
 
