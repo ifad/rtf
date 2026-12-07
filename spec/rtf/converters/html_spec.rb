@@ -6,6 +6,12 @@ RSpec.describe RTF::Converters::HTML do
     described_class.new(html).to_rtf_document.map(&:to_rtf).join("\n")
   end
 
+  describe '.new' do
+    it 'raises a TypeError for HTML that is not a String' do
+      expect { described_class.new(nil) }.to raise_error(TypeError, 'HTML must be a String, not NilClass')
+    end
+  end
+
   describe '#to_rtf' do
     it 'renders a complete RTF document' do
       rtf = described_class.new('<p>Hello</p>').to_rtf
