@@ -203,8 +203,8 @@ RSpec.describe RTF::Converters::HTML do
       expect(body('<p>10&nbsp;000</p>')).to eq("{\\pard\n10\\u160\\'3f000\n\\par}")
     end
 
-    it 'joins lines and collapses newlines into a space' do
-      expect(body("<p>one\ntwo\n\nthree</p>")).to eq("{\\pard\none two three\n\\par}")
+    it 'collapses whitespace, such as newlines and tabs, into a space' do
+      expect(body("<p>one\ntwo\n\nthree   four\tfive\rsix</p>")).to eq("{\\pard\none two three four five six\n\\par}")
     end
 
     it 'keeps the spaces around inline elements' do
