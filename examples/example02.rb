@@ -7,9 +7,6 @@ require 'rtf'
 
 include RTF
 
-[Colour.new(0, 0, 0),
- Colour.new(255, 255, 255)]
-
 # Create the used styles.
 styles                           = {}
 styles['EMPHASISED']             = CharacterStyle.new
