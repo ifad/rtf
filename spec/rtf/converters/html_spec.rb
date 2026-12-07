@@ -125,6 +125,15 @@ RSpec.describe RTF::Converters::HTML do
         .to eq("{\\pard\nRep\\u250\\'3fblica \\u233\\'3fvaluation C\\u244\\'3fte\n\\par}")
     end
 
+    it 'renders Côte d’Ivoire without mojibake' do
+      rtf = described_class.new(%(<html><head><meta charset="UTF-8"></head><body><p>Côte d’Ivoire</p></body></html>)).to_rtf
+
+      expect(rtf).to include("C\\u244\\'3fte d\\u8217\\'3fIvoire")
+      # Ã and â are what UTF-8 bytes of ô and ’ become when read as Latin-1.
+      expect(rtf).not_to include('\u195')
+      expect(rtf).not_to include('\u226')
+    end
+
     it 'keeps typographic punctuation' do
       expect(body('<p>’ “ ” – —</p>'))
         .to eq("{\\pard\n\\u8217\\'3f \\u8220\\'3f \\u8221\\'3f \\u8211\\'3f \\u8212\\'3f\n\\par}")
