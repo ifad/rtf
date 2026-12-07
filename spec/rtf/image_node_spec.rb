@@ -1,72 +1,70 @@
-$:.unshift(File.dirname(__FILE__)+"/../lib")
 
-require File.expand_path(File.dirname(__FILE__)+'/test_helper')
 
-# Colour class unit test class.
-class ImageNodeTest < Test::Unit::TestCase
-   def setup
-      @document = Document.new(Font.new(Font::ROMAN, 'Arial'))
+# RTF::Colour class unit test class.
+RSpec.describe RTF::ImageNode do
+   before do
+      @document = RTF::Document.new(RTF::Font.new(RTF::Font::ROMAN, 'Arial'))
    end
-   def test_basics
-      image = ImageNode.new(@document, fixture_file_path("bitmap1.bmp"), 1)
+   it 'test_basics' do
+      image = RTF::ImageNode.new(@document, fixture_file_path("bitmap1.bmp"), 1)
 
-      assert(image.width  == 20)
-      assert(image.height == 20)
-      assert(image.x_scaling == nil)
-      assert(image.y_scaling == nil)
-      assert(image.top_crop == nil)
-      assert(image.right_crop == nil)
-      assert(image.left_crop == nil)
-      assert(image.bottom_crop == nil)
+      expect(image.width ).to eq(20)
+      expect(image.height).to eq(20)
+      expect(image.x_scaling).to be_nil
+      expect(image.y_scaling).to be_nil
+      expect(image.top_crop).to be_nil
+      expect(image.right_crop).to be_nil
+      expect(image.left_crop).to be_nil
+      expect(image.bottom_crop).to be_nil
    end
 
-   def test_mutators
-      image = ImageNode.new(@document, fixture_file_path("jpeg2.jpg"), 1)
+   it 'test_mutators' do
+      image = RTF::ImageNode.new(@document, fixture_file_path("jpeg2.jpg"), 1)
 
       image.x_scaling = 75
-      assert(image.x_scaling == 75)
+      expect(image.x_scaling).to eq(75)
 
       image.y_scaling = 60
-      assert(image.y_scaling == 60)
+      expect(image.y_scaling).to eq(60)
 
       image.top_crop = 100
-      assert(image.top_crop == 100)
+      expect(image.top_crop).to eq(100)
 
       image.bottom_crop = 10
-      assert(image.bottom_crop == 10)
+      expect(image.bottom_crop).to eq(10)
 
       image.right_crop = 35
-      assert(image.right_crop == 35)
+      expect(image.right_crop).to eq(35)
 
       image.left_crop = 50
-      assert(image.left_crop == 50)
+      expect(image.left_crop).to eq(50)
    end
 
-   def test_image_reading
+   it 'test_image_reading' do
       images = []
-      images << ImageNode.new(@document, fixture_file_path('bitmap1.bmp'), 1)
-      images << ImageNode.new(@document, fixture_file_path('bitmap2.bmp'), 2)
-      images << ImageNode.new(@document, fixture_file_path('jpeg1.jpg'), 3)
-      images << ImageNode.new(@document, fixture_file_path('jpeg2.jpg'), 4)
-      images << ImageNode.new(@document, fixture_file_path('png1.png'), 5)
-      images << ImageNode.new(@document, fixture_file_path('png2.png'), 6)
+      images << RTF::ImageNode.new(@document, fixture_file_path('bitmap1.bmp'), 1)
+      images << RTF::ImageNode.new(@document, fixture_file_path('bitmap2.bmp'), 2)
+      images << RTF::ImageNode.new(@document, fixture_file_path('jpeg1.jpg'), 3)
+      images << RTF::ImageNode.new(@document, fixture_file_path('jpeg2.jpg'), 4)
+      images << RTF::ImageNode.new(@document, fixture_file_path('png1.png'), 5)
+      images << RTF::ImageNode.new(@document, fixture_file_path('png2.png'), 6)
 
-      assert(images[0].width == 20)
-      assert(images[0].height == 20)
-      assert(images[1].width == 123)
-      assert(images[1].height == 456)
-      assert(images[2].width == 20)
-      assert(images[2].height == 20)
-      assert(images[3].width == 123)
-      assert(images[3].height == 456)
-      assert(images[4].width == 20)
-      assert(images[4].height == 20)
-      assert(images[5].width == 123)
-      assert(images[5].height == 456)
+      expect(images[0].width).to eq(20)
+      expect(images[0].height).to eq(20)
+      expect(images[1].width).to eq(123)
+      expect(images[1].height).to eq(456)
+      expect(images[2].width).to eq(20)
+      expect(images[2].height).to eq(20)
+      expect(images[3].width).to eq(123)
+      expect(images[3].height).to eq(456)
+      expect(images[4].width).to eq(20)
+      expect(images[4].height).to eq(20)
+      expect(images[5].width).to eq(123)
+      expect(images[5].height).to eq(456)
    end
 
-   def test_rtf
-      image = ImageNode.new(@document, fixture_file_path('png1.png'), 1)
+   it 'test_rtf' do
+      image = RTF::ImageNode.new(@document, fixture_file_path('png1.png'), 1)
       image.x_scaling   = 100
       image.y_scaling   = 75
       image.top_crop    = 10
@@ -75,7 +73,7 @@ class ImageNodeTest < Test::Unit::TestCase
       image.bottom_crop = 25
       rtf               = image.to_rtf
 
-      assert(rtf == "{\\*\\shppict{\\pict\\picscalex100\\picscaley75"\
+      expect(rtf).to eq("{\\*\\shppict{\\pict\\picscalex100\\picscaley75"\
                     "\\piccropl20\\piccropr15\\piccropt10\\piccropb25"\
                     "\\picw20\\pich20\\bliptag1\\pngblip\n"\
                     "89504e470d0a1a0a0000000d494844520000001400000014080200000002eb8a5a00000001735247\n"\
@@ -109,17 +107,13 @@ class ImageNodeTest < Test::Unit::TestCase
                     "\n}}")
    end
 
-   def test_exceptions
-      begin
-         ImageNode.new(@document, 'lalala', 1)
-         flunk("Created an ImageNode for a non-existent file.")
-      rescue
-      end
+   it 'test_exceptions' do
+      expect do
+         RTF::ImageNode.new(@document, 'lalala', 1)
+      end.to raise_error(Errno::ENOENT)
 
-      begin
-         ImageNode.new(@document, 'ImageNodeTest.rb', 1)
-         flunk("Created an ImageNode from an unsupported file format.")
-      rescue
-      end
+      expect do
+         RTF::ImageNode.new(@document, __FILE__, 1)
+      end.to raise_error(RTF::RTFError)
    end
 end
