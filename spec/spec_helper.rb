@@ -4,7 +4,11 @@ if ENV['COVERAGE']
   require 'simplecov'
 
   SimpleCov.start do
+    enable_coverage :branch
+    minimum_coverage line: 100, branch: 100
     add_filter '/spec/'
+    # Bundler loads it with the gemspec, before SimpleCov starts.
+    add_filter 'lib/rtf/version.rb'
 
     track_files 'lib/**/*.rb'
   end
