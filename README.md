@@ -215,7 +215,7 @@ $ COVERAGE=1 bundle exec rake
 To release a new version, update the version number in `lib/rtf/version.rb`,
 then create a GitHub release with a tag such as `v1.0.0`. GitHub generates the
 release notes from the merged pull requests: label the ones that matter to
-users with `changelog`.
+users with `changelog`. `rake release` only prints this reminder.
 
 ## Changelog
 
