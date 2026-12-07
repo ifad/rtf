@@ -135,7 +135,7 @@ RSpec.describe RTF::CommandNode do
     root.apply(style) { |n| node = n }
     expect(node).to eq(root[-1])
 
-    # Test style short cuts.
+    # Test style shortcuts.
     node = root.bold
     expect(node.prefix).to eq('\b')
     expect(node.suffix).to be_nil

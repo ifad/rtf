@@ -25,7 +25,7 @@ module RTF
       super(message.nil? ? 'No error message available.' : message)
     end
 
-    # This method provides a short cut for raising RTFErrors.
+    # This method provides a shortcut for raising RTFErrors.
     #
     # ==== Parameters
     # message::  A string containing the exception message. Defaults to nil.

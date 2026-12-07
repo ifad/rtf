@@ -272,7 +272,7 @@ module RTF
       text.string
     end
 
-    # This method provides a short cut means of creating a paragraph command
+    # This method provides a shortcut means of creating a paragraph command
     # node. The method accepts a block that will be passed a single parameter
     # which will be a reference to the paragraph node created. After the
     # block is complete the paragraph node is appended to the end of the child
@@ -288,7 +288,7 @@ module RTF
       store(node)
     end
 
-    # This method provides a short cut means of creating a new ordered or
+    # This method provides a shortcut means of creating a new ordered or
     # unordered list. The method requires a block that will be passed a
     # single parameter that'll be a reference to the first level of the
     # list. See the +ListLevelNode+ doc for more information.
@@ -320,7 +320,7 @@ module RTF
       store(node)
     end
 
-    # This method provides a short cut means of creating a line break command
+    # This method provides a shortcut means of creating a line break command
     # node. This command node does not take a block and may possess no other
     # content.
     def line_break
@@ -355,7 +355,7 @@ module RTF
       store(ImageNode.new(self, source, root.get_id))
     end
 
-    # This method provides a short cut means for applying multiple styles via
+    # This method provides a shortcut means for applying multiple styles via
     # single command node. The method accepts a block that will be passed a
     # reference to the node created. Once the block is complete the new node
     # will be append as the last child of the CommandNode the method is called
@@ -386,7 +386,7 @@ module RTF
       store(node)
     end
 
-    # This method provides a short cut means of creating a bold command node.
+    # This method provides a shortcut means of creating a bold command node.
     # The method accepts a block that will be passed a single parameter which
     # will be a reference to the bold node created. After the block is
     # complete the bold node is appended to the end of the child nodes on
@@ -397,7 +397,7 @@ module RTF
       apply(style, &)
     end
 
-    # This method provides a short cut means of creating an italic command
+    # This method provides a shortcut means of creating an italic command
     # node. The method accepts a block that will be passed a single parameter
     # which will be a reference to the italic node created. After the block is
     # complete the italic node is appended to the end of the child nodes on
@@ -408,7 +408,7 @@ module RTF
       apply(style, &)
     end
 
-    # This method provides a short cut means of creating an underline command
+    # This method provides a shortcut means of creating an underline command
     # node. The method accepts a block that will be passed a single parameter
     # which will be a reference to the underline node created. After the block
     # is complete the underline node is appended to the end of the child nodes
@@ -419,7 +419,7 @@ module RTF
       apply(style, &)
     end
 
-    # This method provides a short cut means of creating a subscript command
+    # This method provides a shortcut means of creating a subscript command
     # node. The method accepts a block that will be passed a single parameter
     # which will be a reference to the subscript node created. After the
     # block is complete the subscript node is appended to the end of the
@@ -430,7 +430,7 @@ module RTF
       apply(style, &)
     end
 
-    # This method provides a short cut means of creating a superscript command
+    # This method provides a shortcut means of creating a superscript command
     # node. The method accepts a block that will be passed a single parameter
     # which will be a reference to the superscript node created. After the
     # block is complete the superscript node is appended to the end of the
@@ -441,7 +441,7 @@ module RTF
       apply(style, &)
     end
 
-    # This method provides a short cut means of creating a strike command
+    # This method provides a shortcut means of creating a strike command
     # node. The method accepts a block that will be passed a single parameter
     # which will be a reference to the strike node created. After the
     # block is complete the strike node is appended to the end of the
@@ -452,7 +452,7 @@ module RTF
       apply(style, &)
     end
 
-    # This method provides a short cut means of creating a font command node.
+    # This method provides a shortcut means of creating a font command node.
     # The method accepts a block that will be passed a single parameter which
     # will be a reference to the font node created. After the block is
     # complete the font node is appended to the end of the child nodes on the
@@ -471,7 +471,7 @@ module RTF
       apply(style, &)
     end
 
-    # This method provides a short cut means of creating a foreground colour
+    # This method provides a shortcut means of creating a foreground colour
     # command node. The method accepts a block that will be passed a single
     # parameter which will be a reference to the foreground colour node
     # created. After the block is complete the foreground colour node is
@@ -487,7 +487,7 @@ module RTF
       apply(style, &)
     end
 
-    # This method provides a short cut means of creating a background colour
+    # This method provides a shortcut means of creating a background colour
     # command node. The method accepts a block that will be passed a single
     # parameter which will be a reference to the background colour node
     # created. After the block is complete the background colour node is
@@ -503,7 +503,7 @@ module RTF
       apply(style, &)
     end
 
-    # This method provides a short cut menas of creating a colour node that
+    # This method provides a shortcut means of creating a colour node that
     # deals with foreground and background colours. The method accepts a
     # block that will be passed a single parameter which will be a reference
     # to the colour node created. After the block is complete the colour node
@@ -1645,7 +1645,7 @@ module RTF
       @default_font = @fonts.index(font)
     end
 
-    # This method provides a short cut for obtaining the Paper object
+    # This method provides a shortcut for obtaining the Paper object
     # associated with a Document object.
     def paper
       @style.paper
