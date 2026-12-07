@@ -80,11 +80,26 @@ module RTF
         # element is rendered inside the surrounding text.
         BLOCKS = %w[blockquote body br center dir div h1 h2 h3 h4 li menu ol p ul].freeze
 
+        # Blocks left out when they hold only whitespace, as Tidy did, so that
+        # they add no empty line. An empty item still shows its bullet.
+        DROPPED_WHEN_EMPTY = (BLOCKS - %w[body br li]).freeze
+
         def initialize(node)
           @node = node
         end
 
         def to_rtf(rtf)
+          render(rtf) unless DROPPED_WHEN_EMPTY.include?(@node.name) && @node.children.all?(&:blank?)
+          rtf
+        end
+
+        def recurse
+          ->(rtf) { NodeSet.new(@node.children).to_rtf(rtf) }
+        end
+
+        private
+
+        def render(rtf)
           case @node.name
           when 'text'                   then rtf << text
           when 'br'                     then rtf.line_break
@@ -106,15 +121,7 @@ module RTF
           # CDATA that libxml2 makes of scripts and styles is left out.
           else recurse.call(rtf)
           end
-
-          rtf
         end
-
-        def recurse
-          ->(rtf) { NodeSet.new(@node.children).to_rtf(rtf) }
-        end
-
-        private
 
         # RTF lists have nine levels: the lists nested deeper stay at the ninth.
         def list(rtf, kind)
@@ -130,11 +137,10 @@ module RTF
           rtf.list(:bullets) { |list| list.item(&recurse) }
         end
 
-        # As Tidy did, drop empty paragraphs and render a div that only wraps
-        # another div as that div, so that neither adds an empty paragraph.
+        # As Tidy did, render a div that only wraps another div as that div,
+        # so that it adds no empty paragraph.
         def paragraph(rtf)
           content = @node.children.reject(&:blank?)
-          return if @node.name == 'p' && content.empty?
           return recurse.call(rtf) if @node.name == 'div' && content.map(&:name) == ['div']
 
           rtf.paragraph(&recurse)

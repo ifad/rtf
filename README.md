@@ -172,9 +172,10 @@ leaves out images, scripts and styles.
 
 It writes each run of whitespace in the text, such as a newline or a tab, as a
 space and keeps non-breaking spaces, and it replaces bytes that are not valid
-UTF-8 with the replacement character, U+FFFD. It drops empty paragraphs, and a
-`div` that only wraps another `div`, as Action Text renders rich text, becomes
-a single paragraph.
+UTF-8 with the replacement character, U+FFFD. It drops the paragraphs,
+headings and lists that hold only whitespace, but keeps an empty list item,
+which shows its bullet. A `div` that only wraps another `div`, as Action Text
+renders rich text, becomes a single paragraph.
 
 It raises an `RTF::RTFError` for HTML that libxml2 cannot parse to the end,
 such as elements nested more than 255 levels deep or a text longer than 10 MB.

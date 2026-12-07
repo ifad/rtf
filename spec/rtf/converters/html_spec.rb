@@ -62,8 +62,14 @@ RSpec.describe RTF::Converters::HTML do
       expect(body('<p>one<br>two</p>')).to eq("{\\pard\none\n{\\line}\ntwo\n\\par}")
     end
 
-    it 'drops empty paragraphs' do
-      expect(body("<p>a</p><p></p><p> \n</p><p>b</p>")).to eq("{\\pard\na\n\\par}\n{\\pard\nb\n\\par}")
+    it 'drops empty paragraphs, headings and lists' do
+      html = "<p>a</p><p></p><p> \n</p><div></div><div> </div><blockquote></blockquote><h2></h2><ul></ul><ol> </ol><p>b</p>"
+
+      expect(body(html)).to eq("{\\pard\na\n\\par}\n{\\pard\nb\n\\par}")
+    end
+
+    it 'keeps an empty list item, which shows its bullet' do
+      expect(body('<ul><li></li></ul>')).to include("{\\listtext\t\\uc0\\u8226\t}\\")
     end
 
     it 'keeps paragraphs holding a non-breaking space' do
