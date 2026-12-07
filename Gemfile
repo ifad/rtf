@@ -8,3 +8,9 @@ gemspec
 gem 'rake'
 gem 'rspec'
 gem 'simplecov'
+
+gem 'rubocop', require: false
+gem 'rubocop-packaging', require: false
+gem 'rubocop-performance', require: false
+gem 'rubocop-rake', require: false
+gem 'rubocop-rspec', require: false
