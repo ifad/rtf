@@ -1681,17 +1681,11 @@ module RTF
       text << "\n#{@colours.to_rtf}" if @colours.size.positive?
       text << "\n#{@information.to_rtf}"
       text << "\n#{@lists.to_rtf}"
-      if @headers.compact != []
-        text << "\n#{@headers[3].to_rtf}" unless @headers[3].nil?
-        text << "\n#{@headers[2].to_rtf}" unless @headers[2].nil?
-        text << "\n#{@headers[1].to_rtf}" unless @headers[1].nil?
-        text << "\n#{@headers[0].to_rtf}" if @headers[1].nil? || @headers[2].nil?
-      end
-      if @footers.compact != []
-        text << "\n#{@footers[3].to_rtf}" unless @footers[3].nil?
-        text << "\n#{@footers[2].to_rtf}" unless @footers[2].nil?
-        text << "\n#{@footers[1].to_rtf}" unless @footers[1].nil?
-        text << "\n#{@footers[0].to_rtf}" if @footers[1].nil? || @footers[2].nil?
+      [@headers, @footers].each do |nodes|
+        # First page, right page and left page, then universal unless both
+        # left and right replace it.
+        nodes[1..].reverse.compact.each { |node| text << "\n#{node.to_rtf}" }
+        text << "\n#{nodes[0].to_rtf}" if nodes[0] && (nodes[1].nil? || nodes[2].nil?)
       end
       text << "\n#{@style.prefix(self)}"
       each { |entry| text << "\n#{entry.to_rtf}" }

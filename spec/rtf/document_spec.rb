@@ -90,6 +90,18 @@ RSpec.describe RTF::Document do
     expect(document[0].prefix).to eq('\page')
   end
 
+  it 'renders page headers and footers without a universal one' do
+    document = described_class.new(fonts[0])
+    header = RTF::HeaderNode.new(document, RTF::HeaderNode::FIRST_PAGE)
+    header.paragraph { |paragraph| paragraph << 'First page' }
+    document.header = header
+    footer = RTF::FooterNode.new(document, RTF::FooterNode::LEFT_PAGE)
+    footer.paragraph { |paragraph| paragraph << 'Left page' }
+    document.footer = footer
+
+    expect(document.to_rtf).to include("{\\headerf{\\pard\nFirst page\n\\par}}\n{\\footerl{\\pard\nLeft page\n\\par}}\n")
+  end
+
   it 'cannot have a parent' do
     document = described_class.new(fonts[0])
     expect do
