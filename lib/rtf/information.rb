@@ -55,7 +55,7 @@ module RTF
         @created = setting
       else
         datetime = Date._parse(setting.to_s).values_at(:year, :mon, :mday, :hour, :min, :sec, :zone, :wday)
-        if datetime.nil?
+        if datetime.first.nil?
           RTFError.fire('Invalid document creation date/time information ' \
                         'specified.')
         end
