@@ -99,7 +99,7 @@ module RTF
           when 'sub'                    then rtf.subscript(&recurse)
           when 'ul'                     then rtf.list :bullets, &recurse
           when 'ol'                     then rtf.list :decimal, &recurse
-          when 'li'                     then rtf.item(&recurse)
+          when 'li'                     then item(rtf)
           when 'a'                      then rtf.link @node[:href], &recurse
           when 'h1', 'h2', 'h3', 'h4'   then rtf.apply(Helpers.style(@node.name), &recurse)
                                              rtf.line_break
@@ -114,6 +114,13 @@ module RTF
         end
 
         private
+
+        # As Tidy did, an item outside a list gets a bulleted list of its own.
+        def item(rtf)
+          return rtf.item(&recurse) if rtf.is_a?(ListLevelNode)
+
+          rtf.list(:bullets) { |list| list.item(&recurse) }
+        end
 
         # As Tidy did, drop empty paragraphs and render a div that only wraps
         # another div as that div, so that neither adds an empty paragraph.

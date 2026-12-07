@@ -160,7 +160,8 @@ The converter supports these elements:
 * `h1` to `h4` as bold text of decreasing size;
 * `b` and `strong`, `i`, `em` and `cite`, `u`, `sup`, `sub` and `code`;
 * `a` as a hyperlink;
-* `ul` and `ol` lists with their `li` items;
+* `ul` and `ol` lists with their `li` items, and an `li` outside a list as a
+  bulleted list;
 * `span`, as its content.
 
 It leaves out every other element together with its content, such as tables,
