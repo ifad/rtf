@@ -82,6 +82,11 @@ RSpec.describe RTF::Converters::HTML do
       expect(body(html)).to eq("\n{\\pard\nHello\n{\\line}\nworld\n\\par}\n")
     end
 
+    it 'keeps the paragraph of a div around more than a div, and of a blockquote around a div' do
+      expect(body('<div>a<div>b</div></div>')).to eq("{\\pard\na\n{\\pard\nb\n\\par}\n\\par}")
+      expect(body('<blockquote><div>q</div></blockquote>')).to eq("{\\pard\n{\\pard\nq\n\\par}\n\\par}")
+    end
+
     it 'renders center as a paragraph, and dir and menu as bulleted lists, as Tidy did' do
       expect(body('<center>c</center>')).to eq(body('<div>c</div>'))
       expect(body('<dir><li>a</li><li>b</li></dir><menu><li>c</li></menu>'))
@@ -170,6 +175,10 @@ RSpec.describe RTF::Converters::HTML do
       expect(rtf).to include("\\ls1\\ilvl8\\cf0\n{\\listtext\t\\uc0\\u8226\t}deep\\")
     end
 
+    it 'numbers the items after a nested list in sequence' do
+      expect(body('<ol><li>a</li><ol><li>b</li></ol><li>c</li></ol>')).to include("{\\listtext\t2.\t}c\\")
+    end
+
     it 'declares every list in the list table' do
       rtf = described_class.new('<ul><li>a</li></ul><ol><li>b</li></ol>').to_rtf
 
@@ -227,6 +236,13 @@ RSpec.describe RTF::Converters::HTML do
     it 'trims the whitespace at the start and end of blocks' do
       expect(body("<p>\n  Hello\n</p>\n<h4>\nJohn Doe\n(Italy)\n</h4>\n<p> <b>bold </b></p>"))
         .to eq("{\\pard\nHello\n\\par}\n\n{\\b\\fs22\nJohn Doe (Italy)\n}\n{\\line}\n\n{\\pard\n\n{\\b\nbold\n}\n\\par}")
+    end
+
+    it 'drops the whitespace next to every block' do
+      %w[blockquote center dir div h1 h2 h3 h4 li menu ol p ul].each do |tag|
+        expect(body("a <#{tag}>x</#{tag}> b")).to eq(body("a<#{tag}>x</#{tag}>b")), tag
+      end
+      expect(body('a <br> b')).to eq(body('a<br>b'))
     end
   end
 
