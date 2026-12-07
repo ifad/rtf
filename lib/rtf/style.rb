@@ -192,7 +192,7 @@ module RTF
       text << "\\sl#{@line_spacing}" unless @line_spacing.nil?
       text << '\rtlpar' if @flow == RIGHT_TO_LEFT
 
-      text.string.length.positive? ? text.string : nil
+      text.string
     end
   end
 
