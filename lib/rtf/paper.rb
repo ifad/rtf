@@ -50,5 +50,5 @@ module RTF
 
     # Definition of a US paper constant.
     LEDGER_TABLOID         = Paper.new('Ledger/Tabloid', 15_819, 24_494)
-  end # End of the Paper class.
-end # End of the RTF module.
+  end
+end

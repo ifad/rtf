@@ -60,7 +60,7 @@ module RTF
     def is_table_style?
       false
     end
-  end # End of the style class.
+  end
 
   # This class represents a character style for an RTF document.
   class CharacterStyle < Style
@@ -121,12 +121,12 @@ module RTF
       text << "\\fs#{@font_size.to_i}" unless @font_size.nil?
       text << '\rtlch' if @flow == RIGHT_TO_LEFT
 
-      text.string.length > 0 ? text.string : nil
+      text.string.length.positive? ? text.string : nil
     end
 
     alias capitalize capitalise
     alias capitalize= capitalise=
-  end # End of the CharacterStyle class.
+  end
 
   # This class represents a styling for a paragraph within an RTF document.
   class ParagraphStyle < Style
@@ -157,12 +157,12 @@ module RTF
     #         initial properties from. Defaults to nil.
     def initialize(base = nil)
       @justification = base.nil? ? LEFT_JUSTIFY : base.justification
-      @left_indent       = base.nil? ? nil : base.left_indent
-      @right_indent      = base.nil? ? nil : base.right_indent
-      @first_line_indent = base.nil? ? nil : base.first_line_indent
-      @space_before      = base.nil? ? nil : base.space_before
-      @space_after       = base.nil? ? nil : base.space_after
-      @line_spacing      = base.nil? ? nil : base.line_spacing
+      @left_indent       = base&.left_indent
+      @right_indent      = base&.right_indent
+      @first_line_indent = base&.first_line_indent
+      @space_before      = base&.space_before
+      @space_after       = base&.space_after
+      @line_spacing      = base&.line_spacing
       @flow              = base.nil? ? LEFT_TO_RIGHT : base.flow
     end
 
@@ -192,9 +192,9 @@ module RTF
       text << "\\sl#{@line_spacing}" unless @line_spacing.nil?
       text << '\rtlpar' if @flow == RIGHT_TO_LEFT
 
-      text.string.length > 0 ? text.string : nil
+      text.string.length.positive? ? text.string : nil
     end
-  end # End of the ParagraphStyle class.
+  end
 
   # This class represents styling attributes that are to be applied at the
   # document level.
@@ -285,5 +285,5 @@ module RTF
         @paper.width - (@top_margin + @bottom_margin)
       end
     end
-  end # End of the DocumentStyle class.
-end # End of the RTF module.
+  end
+end
